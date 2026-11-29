@@ -15,19 +15,6 @@
         "scripts/pr-wait": "sha256:90393f85b95b78bff1b039744bdfb09dc88ff2b430e1c3df687ee6f449c97214"
       }
     },
-    "council": {
-      "source": "github.com/t3dotgg/tstack/skills/council",
-      "type": "github-subdir",
-      "installed_at": "2026-11-25T00:50:10.51283646+11:00",
-      "repo_url": "https://github.com/t3dotgg/tstack.git",
-      "subdir": "skills/council",
-      "version": "11e37a7",
-      "tree_hash": "797e3657df1f2bf919211fce88862dafd3b5eabb",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "file_hashes": {
-        "SKILL.md": "sha256:91cab56e85ca2ce2920961b50931573890e0513adbc5a60b33969b1e2501251c"
-      }
-    },
     "file-pr": {
       "source": "github.com/t3dotgg/tstack/skills/file-pr",
       "type": "github-subdir",
