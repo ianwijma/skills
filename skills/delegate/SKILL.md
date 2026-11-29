@@ -51,6 +51,17 @@ Pick the effort level as carefully as the model. Lower the effort before you swi
 - **Review with a different model.** Send finished Sonnet work to an Opus reviewer instead of having the author review itself. Give the reviewer the code, not your conclusion.
 - **Parallelize independent work.** Launch independent subagents together.
 
+## Limit 
+
+The maximum amount of sub-agent that is allowed to run at the same time per thread:
+
+| Model  | Max |
+| ------ | --- |
+| Fable  | 1   |
+| Opus   | 5   |
+| Sonnet | 10  |
+| Haiku  | 20  |
+
 ## Heavy work
 
 Tests, builds and installs load the whole machine. Don't let parallel subagents run them all at once.
