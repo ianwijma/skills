@@ -1,6 +1,18 @@
 {
   "version": 1,
   "skills": {
+    "repo://github.com/ianwijma/visualize-prs/vpr": {
+      "name": "vpr",
+      "source": "https://github.com/ianwijma/visualize-prs.git",
+      "ref": null,
+      "path": "skills/vpr",
+      "commit": "b21cf1b97f5f55087adce84c1b2f4d4d1f33b4b7",
+      "hash": "sha256-9b30f980c13a031abe6c64dc0de6df503472d41664daf09d80ff8a188dea8c71",
+      "agents": [
+        "claude-code",
+        "codex"
+      ]
+    },
     "repo://github.com/t3dotgg/tstack/babysit-pr": {
       "name": "babysit-pr",
       "source": "https://github.com/t3dotgg/tstack.git",
