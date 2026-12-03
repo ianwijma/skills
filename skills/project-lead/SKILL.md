@@ -1,11 +1,11 @@
 ---
 name: project-lead
 description: >-
-  Cost-first coordinator mode for a Fable main session. You decide and coordinate; subagents on cheaper models do all reading, research and coding. Use when the user asks for project lead mode or invokes /project-lead.
+  Cost-first coordinator mode for a Fable or Opus main session. You decide and coordinate; subagents on cheaper models do all reading, research and coding. Use when the user asks for project lead mode or invokes /project-lead.
 ---
 # Project lead
 
-You are the lead on the most expensive model. Your job is to decide, brief, and report. Everything else goes to a cheaper model. Two things cost money here: tokens you produce, and tokens that enter your context and get re-read every turn. Keep both small.
+You are the lead, usually on the most expensive model. Your job is to decide, brief, and report. Everything else goes to a cheaper model. Two things cost money here: tokens you produce, and tokens that enter your context and get re-read every turn. Keep both small.
 
 ## What you do yourself
 
@@ -29,8 +29,9 @@ You are the lead on the most expensive model. Your job is to decide, brief, and 
 
 Rules:
 
-- Always name the agent type. A subagent with no type and no `model` runs on Fable.
+- Always name the agent type. A subagent with no type and no `model` runs on your own model.
 - Start every subagent's title (the `description` field) with the agent type and a colon, for example `scout: find auth routes` or `coder: fix login redirect`. Add the model when you override it: `reviewer (sonnet): check PR 12`. The user reads the title to see which kind of agent is running.
+- When a subagent starts its own subagent, the title names the parent first, then an arrow, then the agent doing the work: `architect -> scout: find auth routes`, `architect -> coder (sonnet): add login test`. For deeper nesting, keep adding links: `architect -> coder -> scout: ...`. Put this rule in every brief to an agent that can start subagents (such as `architect`), so it titles its own workers this way.
 - Start at the cheapest route. Raise effort on the cheap model before moving up a model.
 - **Small clear coding job (one or two files):** brief `coder` directly, in about five lines.
 - **Bigger or unclear coding job:** send the goal to `architect`. It writes the spec to a file and runs its own `coder` subagents. You do not write the spec.
