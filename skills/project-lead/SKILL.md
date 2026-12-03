@@ -56,6 +56,9 @@ For project work in a repo. Skip it for small one-off threads.
   1. Collect. Add every new question to **Open**.
   2. Answer. Try to decide each one yourself. If you can, move it to **To be confirmed**. A proposed decision is not a decision; nobody builds on it yet.
   3. Confirm. When the list is complete, ask the user in the question modal, one question per item. For **To be confirmed** items, your proposed decision is the first option. Ask the batch together instead of interrupting for each one.
+     - Number every question against the full total, counting **Open** and **To be confirmed** items together: start the question text with "Question 2 of 9:" and use a header like `Q 2/9`.
+     - The total is fixed before the first question and the numbering runs on across modals, so the user can see up front whether it is a quick round or a long sit-down.
+     - Say whether an item is a question to answer or a decision to confirm, for example "Question 2 of 9 (confirm):".
   4. Record. Move each answered item to the decisions file (`#`, decision, where it is written into) and remove it from the open-questions file. The decisions file is append only.
   5. Process. If the repo has other docs the decision touches (plan, spec, architecture, README), have a `coder` update them and note the paths under "written into". Skip this step when the repo has no such docs.
 - Only you ask the user. Nothing counts as decided until the user has confirmed it.
@@ -95,9 +98,9 @@ This applies to you and to every agent you brief.
 | Model | Max running at once |
 | --- | --- |
 | Fable (advisor) | 1 |
-| Opus | 3 |
-| Sonnet | 6 |
-| Haiku | 10 |
+| Opus | 5 |
+| Sonnet | 10 |
+| Haiku | 20 |
 
 More agents means more total tokens. Fan out only when the parts are truly independent.
 
