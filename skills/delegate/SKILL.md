@@ -20,6 +20,8 @@ A subagent without a `model` inherits yours, so it runs on Fable, the most expen
 
 ## Which model
 
+Start from the cheapest model that can do the job and only move up when it really can't. A cheaper model at higher effort beats a pricier model at lower effort.
+
 | Model | Relative cost | Give it |
 | --- | --- | --- |
 | **Fable** (you) | 2× Opus | Planning, trade-offs, decisions that are hard to undo, integrating results, the final call |
@@ -36,7 +38,7 @@ Quick test for which model fits:
 
 ## Effort
 
-Pick the effort level as carefully as the model. Lower the effort before you switch to a weaker model.
+Pick the effort level as carefully as the model. Raise the effort on a cheaper model before you switch to a pricier one.
 
 - **Fable:** `medium` for interactive steering. `high` for planning and long unattended work. Use `xhigh` or `max` only for the hardest problems.
 - **Opus:** `medium` by default. `high` for deep research.
@@ -69,10 +71,11 @@ Tests, builds and installs load the whole machine. Don't let parallel subagents 
 - Subagents run only the affected tests, one at a time, not the full suite.
 - If a full suite run is needed, the subagent asks the lead (planner) to run it. The lead runs full suites one at a time.
 
-## Don't over-delegate
+## Small jobs
 
-You tend to delegate more than a task needs, and subagents can become a large share of a session's cost.
+Your own tokens are the most expensive in the session. Small jobs go to the cheapest model that can do them, not to you.
 
-- Do it yourself when it takes only a few tool calls, or when you already know where to look.
+- Hand small jobs to Haiku or Sonnet, even if they take only a few tool calls.
+- Do it yourself only for one or two trivial tool calls, where writing the brief costs more than the job.
 - Don't start subagents to double-check work that tests or a quick read can confirm.
 - Judge by cost per finished task. A cheap subagent that needs redoing isn't cheap.

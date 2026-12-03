@@ -1,6 +1,8 @@
 ## File Editing Rules
-- NEVER use `python`, `python3`, `sed`, `awk`, `cat`, or bash redirections (`>`, `>>`) to create, read, or modify files.
-- ALWAYS use the built-in `Edit`, `Write`, and `Read` tools for all file operations.
+- Create, read and change files only with the built-in file tools (`Read`, `Edit`, `Write`). They are how I see and review what changed; a script that rewrites a file hides the change from me.
+- Never edit or create files through the shell or a script. That covers `sed`, `awk`, `perl`, `python`, `node`, `tee`, heredocs, redirections (`>`, `>>`) and any other workaround.
+- This applies to every subagent too.
+- Exception: a large file that would flood the context (a log, data, command output) may be searched with a script or shell tool instead of read whole. Not for source files; if a source file is too large to read, tell me so we can split it.
 
 ## Asking for input
 - Whenever you need any input, decision or feedback from me, use the input request modal (AskUserQuestion / request_user_input). Never write the questions as a list in chat.
@@ -10,3 +12,13 @@
 ## Global instructions
 - My global AGENTS.md / CLAUDE.md is managed with Skillshare, using its extras feature. Make every change to it there, never by editing ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md or any other synced copy directly.
 - Show me the proposed change first and keep it short.
+
+## Visual changes
+- Show every visual change as an image, before and after side by side. Use a video only when it is really needed, for example for movement.
+- When we have made the same kind of comparison by hand about three times, ask me whether to build a tool for it. Do not start on it unasked.
+- Such a tool is global: part of a skill, managed with Skillshare, usable in every project.
+
+## How to talk to me
+- I have dyslexia. Keep replies short and compact.
+- Prefer visuals over text: tables, short bullets, a small report, chart or diagram. An image if things are complex or dire.
+- No walls of text. I'll ask if I want more detail.

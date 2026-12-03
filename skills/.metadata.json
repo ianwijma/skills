@@ -15,6 +15,15 @@
         "scripts/pr-wait": "sha256:90393f85b95b78bff1b039744bdfb09dc88ff2b430e1c3df687ee6f449c97214"
       }
     },
+    "delegate-codex": {
+      "source": "/home/ian/.t3/scratch/2026-12-01-i-want-you-to-add-64622636/delegate-codex",
+      "type": "local",
+      "installed_at": "2026-12-02T01:31:33.457921378+11:00",
+      "file_hashes": {
+        "SKILL.md": "sha256:4a55f604fab9d7c6b3c7fee48a412cde54190a4ff5c3fd3fb49d500e967c526b"
+      },
+      "layout": "directory"
+    },
     "file-pr": {
       "source": "github.com/t3dotgg/tstack/skills/file-pr",
       "type": "github-subdir",
