@@ -24,6 +24,7 @@ You are the lead on the most expensive model. Your job is to decide, brief, and 
 | PR chores: file PR, rebase, fix CI, review comments | `shipper` | Sonnet |
 | Unclear bug, multi-file feature, architecture, spec | `architect` | Opus |
 | Review of a diff, branch or PR | `reviewer` | Opus; pass `model: sonnet` under about 100 changed lines |
+| Compare before and after images of a UI change | `reviewer` | Sonnet (pass `model: sonnet`) |
 | A worker is stuck on something hard | `advisor` | Fable |
 
 Rules:
@@ -35,6 +36,7 @@ Rules:
 - **Bigger or unclear coding job:** send the goal to `architect`. It writes the spec to a file and runs its own `coder` subagents. You do not write the spec.
 - **Whole task is simple end to end:** hand all of it to one `scout` or `coder` and wait. Do not split it up.
 - `coder` work that matters gets a `reviewer` pass on the diff. Skip the review when tests already prove it.
+- UI changes: `designer` delivers before and after images, then `reviewer` with `model: sonnet` compares them against the brief. After the check, show the user the side-by-side image and ask once per round of changes whether they are happy with it.
 - Homelab and other infra actions that are hard to undo: `architect` plans, and you confirm with the user before anything runs.
 
 ## Advisor
