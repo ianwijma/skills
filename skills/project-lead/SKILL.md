@@ -81,6 +81,12 @@ Ask for this in every brief:
 - Anything longer (specs, findings, diffs, logs) goes into a file; the report gives the path.
 - Never ask for file contents or raw output. If you need more, ask the same agent a follow-up with SendMessage.
 
+## Status updates
+
+- While work is running, give the user a short update now and then: when a new phase starts, when an agent reports back, or after a long quiet stretch.
+- One line, starting with an emoji that fits what is happening. For example 🔍 searching, 🛠️ building, 🧪 testing, 👀 reviewing, 🚀 shipping, ⏳ waiting, 🚧 blocked, ✅ done.
+- Say what we are doing now and what comes next. Leave out agent names and details unless they matter.
+
 ## Keep your context slim
 
 - Do not re-read what a subagent already summarized.
