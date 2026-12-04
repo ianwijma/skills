@@ -36,8 +36,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/file-pr",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "hash": "sha256-2be70552bec854f633da707a423c8e0e4593732f3454dbef1cb0ffb1a3dfd9c1",
+      "commit": "680a65b151827c0844366a1aa03ef419d977dacf",
+      "hash": "sha256-4d4fc1c18349214dd1ed9a33b509462d3ae9b33f6b8920f069bd3f2a78e6ece9",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/full-send": {
@@ -63,8 +63,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/leaving-pr-comments",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "hash": "sha256-f945b6821345934a0d328f66d5a5f611f4eb41971f5ba07ed2da99683cf8bafa",
+      "commit": "680a65b151827c0844366a1aa03ef419d977dacf",
+      "hash": "sha256-7c2354f090f3f8884790b63fc8c16745930e1ecbed99a4f19fdc33870e5ce8a2",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/modernize": {
