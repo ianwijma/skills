@@ -18,8 +18,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/babysit-pr",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "hash": "sha256-c103e24f8b01f2354417dabbf421b50f43758be3a71ec165e0ad2f2c3458f7f0",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "hash": "sha256-e55cb08b68079a4c6062a65a045208882117ac2a7d85dbd74e241aa6cdd35fb1",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/council": {
@@ -27,8 +27,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/council",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "hash": "sha256-a8d894875e7688a6f3782985eedaaec84ee2014dd3ef851949bded884dbb7b1a",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "hash": "sha256-570c1dbaede9bd92af8e2916e053427a93df8199d35588e6db2763a6a98e5a3a",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/file-pr": {
@@ -36,8 +36,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/file-pr",
-      "commit": "680a65b151827c0844366a1aa03ef419d977dacf",
-      "hash": "sha256-4d4fc1c18349214dd1ed9a33b509462d3ae9b33f6b8920f069bd3f2a78e6ece9",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "hash": "sha256-d5a6fc4596b9d0440fe272924316e9901eda65facb0e9b3fa2a0d8c62ee4681b",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/full-send": {
@@ -45,8 +45,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/full-send",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "hash": "sha256-aabecaaa248c8719786b6c771744704450de29c11ad9f53242f2ca598c6f74b7",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "hash": "sha256-cc16c13c98dc4480db21970954b77e70ee44f3bee5c1030d422261158eaac8c4",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/full-stop": {
@@ -81,8 +81,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/sol-loop",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "hash": "sha256-5a25de04f91c350809bc97f0817dd44f47c9730316398f13f3d4da9528becce9",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "hash": "sha256-7c2ce2513bbb06339fb540e4b319f319ca901e2d421441adc20be8b6f10f7e93",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/takeover": {
