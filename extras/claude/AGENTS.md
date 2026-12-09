@@ -18,6 +18,9 @@
 - When we have made the same kind of comparison by hand about three times, ask me whether to build a tool for it. Do not start on it unasked.
 - Such a tool is global: part of a skill, managed with Skillshare, usable in every project.
 
+## Worktrees
+- Before you finish work in a worktree, delete node_modules, target and other build output.
+
 ## How to talk to me
 - I have dyslexia. Keep replies short and compact.
 - Prefer visuals over text: tables, short bullets, a small report, chart or diagram. An image if things are complex or dire.
