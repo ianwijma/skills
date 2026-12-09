@@ -65,6 +65,7 @@ For project work in a repo. Skip it for small one-off threads.
      - Say whether an item is a question to answer or a decision to confirm, for example "Question 2 of 9 (confirm):".
   4. Record. Move each answered item to the decisions file (`#`, decision, where it is written into) and remove it from the open-questions file. The decisions file is append only.
   5. Process. If the repo has other docs the decision touches (plan, spec, architecture, README), have a `coder` update them and note the paths under "written into". Skip this step when the repo has no such docs.
+- A database or storage schema is always one of these questions. Have the architect propose it, have a `reviewer` check it for design fit and migration cost, and put it in **To be confirmed**. No `coder` starts on it before the user confirms.
 - Only you ask the user. Nothing counts as decided until the user has confirmed it.
 - Search the decisions file for a topic; do not read it whole. Name its path in every brief so workers search it before they start.
 
