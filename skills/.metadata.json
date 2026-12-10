@@ -93,6 +93,23 @@
         "agents/openai.yaml": "sha256:6675e91e10f2b264fe1a027072f6d9f46299f781011e248a5ba075fc1f764e09"
       }
     },
+    "personal-artifacts": {
+      "source": "github.com/ianwijma/personal-artifact/skills/personal-artifacts",
+      "type": "github-subdir",
+      "installed_at": "2026-12-11T01:33:13.275769919+11:00",
+      "repo_url": "https://github.com/ianwijma/personal-artifact.git",
+      "subdir": "skills/personal-artifacts",
+      "version": "728c4a2",
+      "tree_hash": "a6d005de42caa74294c44ee204ac35ef64b8b3fa",
+      "commit": "728c4a21512f8e77bc912edda366bcc3c80c1dd3",
+      "file_hashes": {
+        "SKILL.md": "sha256:041ad831c7594e378452f4a5999d3a520c1e47687a9bfcf693fa888d220eb2e7",
+        "references/cli.md": "sha256:c19f7ca6bb8a2ded205c85c6ecb9754d6491ca9b31022bd34da95ebabfd4eba9",
+        "references/feedback.md": "sha256:cfeb9ca85365b143b17c673d7e272e807a395bd91b9f6b72069d9c461b6f96ce",
+        "references/pages.md": "sha256:55ccda1e1921903b91a9785084809d5bee18d1cadbed751accc16fd3a7d55857",
+        "references/runtime.md": "sha256:b818583defd48b82e31f83bc15310ffa3052a67c9663317fd723c226bac1dadd"
+      }
+    },
     "skillshare": {
       "source": "github.com/runkids/skillshare/skills/skillshare",
       "type": "github-subdir",
