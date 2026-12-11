@@ -54,8 +54,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/full-stop",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "hash": "sha256-d3d5bbbffbeea2b96eb5d471b0fee90dc81fcda572726c3b9621447d759b7881",
+      "commit": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
+      "hash": "sha256-a7bbbd1e6fc5f5ca199288b908553157e88de88d2a04636366394354813567db",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/leaving-pr-comments": {
