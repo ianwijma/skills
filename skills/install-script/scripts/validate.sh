@@ -70,7 +70,12 @@ summary() {
   pass="$(grep -c '^PASS' "$results" || true)"
   fail="$(grep -c '^FAIL' "$results" || true)"
   skip="$(grep -c '^SKIP' "$results" || true)"
-  printf '%-6s %s\n' PASS "$pass" FAIL "$fail" SKIP "$skip"
+  warn="$(grep -c '^WARN' "$results" || true)"
+  printf '%-6s %s\n' PASS "$pass" FAIL "$fail" WARN "$warn" SKIP "$skip"
+  if [ "$warn" -gt 0 ]; then
+    echo "Warnings (not failures):"
+    awk -F "$TAB" '$1 == "WARN" { printf "  - %s (%s)\n", $2, $3 }' "$results"
+  fi
   if [ "$skip" -gt 0 ]; then
     echo "Skipped (state these as not tested):"
     awk -F "$TAB" '$1 == "SKIP" { printf "  - %s (%s)\n", $2, $3 }' "$results"
@@ -123,6 +128,26 @@ check_static() {
 
   if [ "$(grep -c "$(printf '\r')" "$script" || true)" -eq 0 ]; then record PASS "no CRLF line endings" ""
   else record FAIL "no CRLF line endings" "carriage returns found"; fi
+
+  check_template_drift
+}
+
+# Everything outside the CONFIG block should equal the current template. Informational: WARN, never FAIL.
+check_template_drift() {
+  tpl="$(dirname "$0")/../references/template-install.sh"
+  if [ ! -f "$tpl" ]; then record SKIP "matches current template" "template not found next to validate.sh"; return; fi
+  mine="$(sed -n 's/^# install-script template v\([0-9][0-9]*\).*/\1/p' "$script" | head -n 1)"
+  cur="$(sed -n 's/^# install-script template v\([0-9][0-9]*\).*/\1/p' "$tpl" | head -n 1)"
+  if ! grep -q '^# ==== CONFIG START' "$script"; then
+    record WARN "matches current template" "no CONFIG block / template marker: rewrite onto the template (v$cur)"
+    return
+  fi
+  for f in "$script" "$tpl"; do
+    awk '/^# ==== CONFIG START/ { skip = 1 } !skip { print } /^# ==== CONFIG END/ { skip = 0 }' "$f" > "$work/body.$(basename "$f")"
+  done
+  n="$(diff "$work/body.$(basename "$script")" "$work/body.template-install.sh" | grep -c '^[<>]' || true)"
+  if [ "$n" -eq 0 ]; then record PASS "matches current template (v${mine:-?})" "body identical"
+  else record WARN "matches current template" "$n line(s) differ outside CONFIG; script v${mine:-none}, template v$cur"; fi
 }
 
 # The default path (no flags) must not call api.github.com. Run --dry-run with a logging curl in front.

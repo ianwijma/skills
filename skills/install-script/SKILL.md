@@ -9,7 +9,9 @@ Goal of every script: install the **latest released version** from the repo's Gi
 
 Running the script again must **upgrade the existing install in place, never create a second copy** (checklist row 13).
 
-Input: a repo (local path or GitHub URL). `install.sh` is in the repo root unless the user names a subdirectory. Mode is your call: no file means create; a file means audit, then harden/fix/upgrade it while keeping its existing flags and behaviour where they are sound.
+Scripts must look the same in every repo. `references/template-install.sh` is the **canonical script**: all project-specific values live in its one `CONFIG START/END` block (repo, binary, asset mapping, archive format, checksum file, `version_arg`, default dir, env names, hooks `extra_flag` / `custom_latest` / `post_install`). Everything outside that block stays byte-identical to the template.
+
+Input: a repo (local path or GitHub URL). `install.sh` is in the repo root unless the user names a subdirectory. No file means create from the template. An existing file means: audit it against the checklist, then **rewrite it onto the template**, carrying over its public interface (flags, env vars, default dir, messages users may depend on) so existing install commands keep working.
 
 ## Steps
 
@@ -18,8 +20,9 @@ Input: a repo (local path or GitHub URL). `install.sh` is in the repo root unles
    Derive: OS/arch to asset mapping, archive format (tar.gz/zip/raw), where the binary sits in the archive, checksum file name and line format, tag prefix (`v`), musl vs glibc.
 2. **Zero releases: stop.** Write nothing. Tell the user a release is needed first.
 3. **Platform gaps.** For each of linux/darwin x x86_64/arm64 with no asset: the script must die with a clear message for that platform (`asset_name` default branch), and you report the gap. If Windows assets exist, mention once that a native `install.ps1` is possible (out of scope unless asked).
-4. **Write or edit.** Start from `references/template-install.sh` (POSIX sh, already passes the checklist). Fill the `>>> ADAPT` blocks and the `__OWNER__/__REPO__/__BIN__` and `MYTOOL_` placeholders from step 1. It is a starting point: keep the project's flags (`--pre`, `--no-modify-path`, env names) when sound. For an existing script, fix findings with minimal diffs; do not rewrite what works.
-5. **Verify** (below), then **report**.
+4. **Write.** Copy the template, fill only the CONFIG block (placeholders `__OWNER__/__REPO__/__BIN__`, `MYTOOL_`). Re-implement the project's old flags in `extra_flag`, `custom_latest`, `post_install`; do not edit the body. A needed change to the body is a template change: edit the template, bump the marker `# install-script template vN` (any change to the body), and say so.
+   **Outdated script** (marker older than the template, or none): re-fill the current template from the old CONFIG values; validate.sh's template check shows the drift.
+5. **Verify** (below), then **report**, listing anything dropped or changed in behaviour versus the old script.
 
 ## Hardening checklist (tick each, before and after)
 
@@ -53,7 +56,7 @@ WSL is Linux to the script. Pitfalls: installing onto `/mnt/c/...` (slow, no exe
 
 ## Verification (before saying done)
 
-Run `sh <skill-dir>/scripts/validate.sh <install.sh>` (add `--docker` on Linux when docker works; `--no-network` offline). One PASS/FAIL/SKIP line per check, exit 1 on any FAIL; fix until none. It covers syntax in every shell, shellcheck, GNU-only constructs, function wrapper, CRLF, no API call on the default path, simulated platforms (HTTP 200 per asset, Rosetta), real install into a path with a space and an apostrophe, re-run says up to date with one binary, `--force`, re-run without `--dir` finds the existing copy, pinned older release then plain re-run upgrades, no leftovers, failure paths, and ubuntu/alpine containers.
+Run `sh <skill-dir>/scripts/validate.sh <install.sh>` (add `--docker` on Linux when docker works; `--no-network` offline). One PASS/FAIL/WARN/SKIP line per check, exit 1 on any FAIL; fix until none. A WARN on "matches current template" means the body drifted from the template: restore it (or report why). It covers syntax in every shell, shellcheck, GNU-only constructs, function wrapper, CRLF, no API call on the default path, simulated platforms (HTTP 200 per asset, Rosetta), real install into a path with a space and an apostrophe, re-run says up to date with one binary, `--force`, re-run without `--dir` finds the existing copy, pinned older release then plain re-run upgrades, no leftovers, failure paths, and ubuntu/alpine containers.
 
 **Required convention:** every script this skill writes supports `--dry-run`: print the asset URL as the last line starting with `https://`, exit 0, install nothing (the template does). Without it validate.sh SKIPs the platform checks.
 

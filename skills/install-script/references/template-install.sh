@@ -1,46 +1,66 @@
 #!/bin/sh
-# Installs the latest released __BIN__ from GitHub Releases.
-#
-#   curl -fsSL https://raw.githubusercontent.com/__OWNER__/__REPO__/main/install.sh | sh
-#   curl -fsSL https://raw.githubusercontent.com/__OWNER__/__REPO__/main/install.sh | sh -s -- --version 1.2.3
-#
-# Options                                                     Environment
-#   --version X.Y.Z  install exactly this version              MYTOOL_VERSION
-#   --dir PATH       install into PATH (default ~/.local/bin)  MYTOOL_INSTALL_DIR
-#   --force          reinstall even when this version is already installed
-#   --dry-run        print the download URL and stop
-#   -h, --help       show this help
-# GITHUB_TOKEN is not needed: the latest version is read from the github.com redirect, not the rate-limited API.
-# Re-running the script upgrades the existing install in place (never a second copy): without --dir, a __BIN__ already
-# on your PATH that this script could have installed (a regular file in a folder you can write to) is replaced where it is.
-# Same version: "already up to date", nothing is downloaded. Linux and macOS (x86_64, arm64). Windows: use WSL.
-#
-# TEMPLATE NOTES (delete before shipping)
-# - Everything marked ">>> ADAPT" depends on what the real release publishes. Check `gh release view --json assets` first.
-# - The env prefix MYTOOL_ is a placeholder: rename it to the project's prefix.
-# - Written for POSIX sh (dash, bash 3.2 on macOS, busybox). No bashisms: no [[ ]], no local, no arrays, no ${var,,}.
-
+# install-script template v2
+# Canonical installer: only the CONFIG block below is project-specific. Everything outside it is identical in every
+# repository (validate.sh diffs it against the template). Do not edit outside the block; change the template instead
+# and bump the version marker above.
 set -eu
 # pipefail is not POSIX but dash 0.5.12+, bash and zsh have it. Use it where available.
 # shellcheck disable=SC3040
 (set -o pipefail) 2>/dev/null && set -o pipefail || true
 
+# ==== CONFIG START (project-specific; derive every value from `gh release view --json assets`, never guess) ====
+# Installs the latest released __BIN__ from GitHub Releases.
+#
+#   curl -fsSL https://raw.githubusercontent.com/__OWNER__/__REPO__/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/__OWNER__/__REPO__/main/install.sh | sh -s -- --version 1.2.3
+#
+# Environment: MYTOOL_VERSION, MYTOOL_INSTALL_DIR. Linux and macOS (x86_64, arm64). Windows: use WSL.
+repo="__OWNER__/__REPO__"
+bin="__BIN__"
+tag_prefix="v"                 # release tags look like v1.2.3; "" when they have no prefix
+sums_name="SHA256SUMS"         # the published checksum file; "" ONLY if the release really has none
+version_arg="--version"        # makes the REAL binary print its version (check the binary; not always --version)
+default_dir=".local/bin"       # relative to $HOME, or an absolute path
+extra_tools="tar"              # tools extract_archive needs (e.g. "tar", "unzip")
+bin_in_archive="$bin"          # path of the binary inside the archive
+env_version="${MYTOOL_VERSION:-}"       # rename MYTOOL_ to the project's existing prefix
+env_dir="${MYTOOL_INSTALL_DIR:-}"
+usage_extra=""                 # extra lines for --help, one per project flag
+
+# asset_name: the release file name for ${os}/${arch}/${version}. os is linux|darwin, arch is x86_64|aarch64.
+# A platform the release does not ship must die with a clear message, not 404 later.
+# Both musl and glibc builds published? Detect with `ldd --version 2>&1 | grep -qi musl` and choose.
+asset_name() {
+  case "${os}-${arch}" in
+    linux-x86_64) printf '%s\n' "${bin}-${version}-x86_64-unknown-linux-musl.tar.gz" ;;
+    linux-aarch64) printf '%s\n' "${bin}-${version}-aarch64-unknown-linux-musl.tar.gz" ;;
+    darwin-x86_64) printf '%s\n' "${bin}-${version}-x86_64-apple-darwin.tar.gz" ;;
+    darwin-aarch64) printf '%s\n' "${bin}-${version}-aarch64-apple-darwin.tar.gz" ;;
+    *) die "${bin} ${version} has no published build for ${os}/${arch}" ;;
+  esac
+}
+
+# extract_archive <archive> <dir>: unpack so that "<dir>/${bin_in_archive}" exists.
+extract_archive() { tar -xzf "$1" -C "$2"; }
+
+# extra_flag <args...>: handle a project-specific flag. On a match set extra_consumed to the number of arguments used
+# (1 for a switch, 2 for a flag with a value) and return 0. Keep the project's existing flags working here.
+extra_flag() { return 1; }
+
+# custom_latest: print a version to use when none was given (e.g. a --pre lookup); fail to use the default lookup.
+custom_latest() { return 1; }
+
+# post_install: runs after a successful install (e.g. add the dir to a shell startup file, if the project did so before).
+post_install() { :; }
+# ==== CONFIG END ====
+
 # The whole script is one function, called on the last line: a download cut off halfway runs nothing.
 main() {
-  # >>> ADAPT
-  repo="__OWNER__/__REPO__"
-  bin="__BIN__"
-  tag_prefix="v"            # release tags look like v1.2.3; use "" when they do not have the prefix
-  sums_name="SHA256SUMS"    # the published checksum file; set "" ONLY if the release really has none (then say so below)
-  # <<<
-
-  version="${MYTOOL_VERSION:-}"
-  dir="${MYTOOL_INSTALL_DIR:-}"
+  version="$env_version"
+  dir="$env_dir"
   dry_run=""
   force=""
-  # >>> ADAPT: the argument that makes the REAL binary print its version (check with the downloaded binary; not always --version)
-  version_arg="--version"
-  # <<<
+  extra_consumed=0
   tmp="" # global on purpose: the cleanup trap reads it when it runs
 
   while [ $# -gt 0 ]; do
@@ -50,7 +70,12 @@ main() {
       --force) force=1 ;;
       --dry-run) dry_run=1 ;;
       -h | --help) usage; return 0 ;;
-      *) die "unknown option: $1 (try --help)" ;;
+      *)
+        extra_consumed=0
+        extra_flag "$@" || true
+        [ "$extra_consumed" -gt 0 ] || die "unknown option: $1 (try --help)"
+        shift $((extra_consumed - 1))
+        ;;
     esac
     shift
   done
@@ -60,15 +85,20 @@ main() {
     dir="$(existing_install_dir)" || dir=""
   fi
   if [ -z "$dir" ]; then
-    [ -n "${HOME:-}" ] || die "HOME is not set; pass --dir PATH"
-    dir="$HOME/.local/bin"
+    case "$default_dir" in
+      /*) dir="$default_dir" ;;
+      *) [ -n "${HOME:-}" ] || die "HOME is not set; pass --dir PATH"; dir="$HOME/$default_dir" ;;
+    esac
   fi
 
   need uname
   need mktemp
-  need tar # >>> ADAPT: unzip for .zip archives
+  for t in $extra_tools; do need "$t"; done
   detect_platform
 
+  if [ -z "$version" ]; then
+    version="$(custom_latest)" || version=""
+  fi
   if [ -z "$version" ]; then
     version="$(latest_version)" || die "could not find the latest release of ${repo} (does it have a published, non-draft, non-pre-release release?)"
   fi
@@ -120,52 +150,47 @@ main() {
   fi
 
   mkdir "$tmp/out"
-  # >>> ADAPT: archive format and where the binary sits inside it (e.g. "$bin", "dir/$bin", or no archive at all)
-  tar -xzf "$tmp/$asset" -C "$tmp/out"
-  src="$tmp/out/$bin"
-  # <<<
-  [ -f "$src" ] || die "${asset} does not contain ${bin}"
+  extract_archive "$tmp/$asset" "$tmp/out"
+  src="$tmp/out/$bin_in_archive"
+  [ -f "$src" ] || die "${asset} does not contain ${bin_in_archive}"
 
-  # Stage next to the destination (same filesystem), test it, then rename: an existing binary is replaced in one
-  # step, also while it is running, and a failed install never leaves a half-written file.
+  # Stage next to the destination (same filesystem), test it, then rename: a failed install never leaves a half-written
+  # file. rename(2) over the old file also works while the old binary is running (never write into it in place).
   staged="$dir/.${bin}.new.$$"
   cp "$src" "$staged"
   chmod 755 "$staged"
   # macOS: files fetched with curl are not quarantined, but a browser download of this binary would be. Harmless if absent.
   if [ "$os" = darwin ]; then xattr -d com.apple.quarantine "$staged" >/dev/null 2>&1 || true; fi
-  # >>> ADAPT: the flag that makes the binary print its version, and what to compare it with (or drop the check)
   if ! "$staged" "$version_arg" >/dev/null 2>&1; then
     rm -f "$staged"
     die "the downloaded ${bin} does not run on this machine; nothing was installed"
   fi
-  # <<<
-  # rename(2) over the old file: works while the old binary is running (never write into it in place).
   mv -f "$staged" "$dir/$bin"
 
   if [ -n "$current" ]; then say "${bin} upgraded v${current} -> v${version} at ${dir}/${bin}"
   elif [ -n "$had_old" ]; then say "${bin} reinstalled v${version} at ${dir}/${bin}"
   else say "${bin} installed v${version} at ${dir}/${bin}"; fi
+  post_install
   path_hint
 }
 
 usage() {
-  cat <<'EOF'
-Usage: install.sh [--version X.Y.Z] [--dir PATH] [--force] [--dry-run]
-  --version X.Y.Z  install exactly this version (default: the latest release)
-  --dir PATH       install into PATH (default: where it is already installed, else ~/.local/bin)
-  --force          reinstall even when this version is already installed
-  --dry-run        print the download URL and stop
-EOF
+  say "Usage: install.sh [--version X.Y.Z] [--dir PATH] [--force] [--dry-run]"
+  say "  --version X.Y.Z  install exactly this version (default: the latest release)"
+  say "  --dir PATH       install into PATH (default: where it is already installed, else ~/${default_dir})"
+  say "  --force          reinstall even when this version is already installed"
+  say "  --dry-run        print the download URL and stop"
+  if [ -n "$usage_extra" ]; then say "$usage_extra"; fi
 }
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "\`$1\` is required but was not found"; }
 
-# Single quotes: $tmp is read when the trap fires, so a quote or space in the path cannot break it.
+# $tmp is read when the trap fires, so a quote or space in the path cannot break it.
 cleanup() { if [ -n "${tmp:-}" ]; then rm -rf "$tmp"; fi; }
 
-# detect_platform: sets os (linux|darwin) and arch (x86_64|aarch64). Names must match the release assets (see asset_name).
+# detect_platform: sets os (linux|darwin) and arch (x86_64|aarch64).
 detect_platform() {
   case "$(uname -s)" in
     Linux) os=linux ;;
@@ -182,22 +207,8 @@ detect_platform() {
   if [ "$os" = darwin ] && [ "$arch" = x86_64 ]; then
     if [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || echo 0)" = 1 ]; then arch=aarch64; fi
   fi
-  # WSL is Linux for this script. Two pitfalls: files under /mnt/c are slow and lose the executable bit (see check_install_dir),
-  # and a Windows binary of the same name earlier on PATH can shadow the install (see path_hint).
-}
-
-# asset_name: the release file name for ${os}/${arch}/${version}. >>> ADAPT: copy the real names from `gh release view`.
-# Never guess. A platform the release does not ship must die with a clear message, not 404 later.
-# If both musl and glibc builds are published, pick musl for static-everywhere, or detect with
-#   ldd --version 2>&1 | grep -qi musl   (Alpine) and choose accordingly.
-asset_name() {
-  case "${os}-${arch}" in
-    linux-x86_64) printf '%s\n' "${bin}-${version}-x86_64-unknown-linux-musl.tar.gz" ;;
-    linux-aarch64) printf '%s\n' "${bin}-${version}-aarch64-unknown-linux-musl.tar.gz" ;;
-    darwin-x86_64) printf '%s\n' "${bin}-${version}-x86_64-apple-darwin.tar.gz" ;;
-    darwin-aarch64) printf '%s\n' "${bin}-${version}-aarch64-apple-darwin.tar.gz" ;;
-    *) die "${bin} ${version} has no published build for ${os}/${arch}" ;;
-  esac
+  # WSL is Linux here. Pitfalls: /mnt/c is slow and loses the exec bit (check_install_dir), and a Windows binary of the
+  # same name earlier on PATH can shadow the install (path_hint).
 }
 
 # existing_install_dir: prints the folder of a ${bin} already on PATH that this installer could have put there: a regular
@@ -219,14 +230,12 @@ existing_install_dir() {
 }
 
 # installed_version: the version the installed binary reports, e.g. "0.1.1"; fails when it cannot be read.
-# >>> ADAPT: the sed picks the first x.y.z in the output. If the real output differs (JSON, date-based versions), change it.
 installed_version() {
   out="$("$dir/$bin" "$version_arg" 2>/dev/null)" || return 1
   v="$(printf '%s\n' "$out" | sed -n 's/^[^0-9]*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*[0-9A-Za-z.+-]*\).*/\1/p' | head -n 1)"
   [ -n "$v" ] || return 1
   printf '%s\n' "$v"
 }
-# <<<
 
 check_install_dir() {
   case "$dir" in
@@ -262,9 +271,10 @@ fetch() {
 
 # latest_version: newest full release, read from the github.com /releases/latest redirect (no API, no rate limit).
 # It lands on .../releases/tag/<tag>; with no full release it lands on .../releases and we fail.
-# Pre-releases need the API (rate limited: 60/hour anonymous, 403 after that). If you add --pre, send
+# Pre-releases need the API (rate limited: 60/hour anonymous, 403 after that). Do that in custom_latest: send
 # "Authorization: Bearer $GITHUB_TOKEN" to api.github.com only, and print a rate-limit message on 403/429,
-# never "no release found".
+# never "no release found". Do not use `sort -V` there (BSD sort on macOS orders 1.3.0-rc.1 after 1.3.0): build a
+# zero-padded key in awk (pre-release sorts before release) and use `LC_ALL=C sort`.
 latest_version() {
   url="https://github.com/${repo}/releases/latest"
   if command -v curl >/dev/null 2>&1; then
@@ -290,8 +300,5 @@ sha256_of() {
   elif command -v openssl >/dev/null 2>&1; then openssl dgst -sha256 -r "$1" | awk '{ print $1 }'
   else die "sha256sum, shasum or openssl is required to verify the download"; fi
 }
-
-# If you add a version sort (e.g. to pick the highest pre-release), do NOT use `sort -V`: BSD sort on macOS orders
-# 1.3.0-rc.1 after 1.3.0. Build a zero-padded key in awk (pre-release sorts before release) and use `LC_ALL=C sort`.
 
 main "$@"
