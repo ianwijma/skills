@@ -7,10 +7,13 @@
 # Options                                                     Environment
 #   --version X.Y.Z  install exactly this version              MYTOOL_VERSION
 #   --dir PATH       install into PATH (default ~/.local/bin)  MYTOOL_INSTALL_DIR
+#   --force          reinstall even when this version is already installed
 #   --dry-run        print the download URL and stop
 #   -h, --help       show this help
 # GITHUB_TOKEN is not needed: the latest version is read from the github.com redirect, not the rate-limited API.
-# Re-running the script upgrades an existing install. Linux and macOS (x86_64, arm64). Windows: use WSL.
+# Re-running the script upgrades the existing install in place (never a second copy): without --dir, a __BIN__ already
+# on your PATH that this script could have installed (a regular file in a folder you can write to) is replaced where it is.
+# Same version: "already up to date", nothing is downloaded. Linux and macOS (x86_64, arm64). Windows: use WSL.
 #
 # TEMPLATE NOTES (delete before shipping)
 # - Everything marked ">>> ADAPT" depends on what the real release publishes. Check `gh release view --json assets` first.
@@ -34,12 +37,17 @@ main() {
   version="${MYTOOL_VERSION:-}"
   dir="${MYTOOL_INSTALL_DIR:-}"
   dry_run=""
+  force=""
+  # >>> ADAPT: the argument that makes the REAL binary print its version (check with the downloaded binary; not always --version)
+  version_arg="--version"
+  # <<<
   tmp="" # global on purpose: the cleanup trap reads it when it runs
 
   while [ $# -gt 0 ]; do
     case "$1" in
       --version) [ $# -ge 2 ] || die "--version needs a value"; version="$2"; shift ;;
       --dir) [ $# -ge 2 ] || die "--dir needs a value"; dir="$2"; shift ;;
+      --force) force=1 ;;
       --dry-run) dry_run=1 ;;
       -h | --help) usage; return 0 ;;
       *) die "unknown option: $1 (try --help)" ;;
@@ -47,6 +55,10 @@ main() {
     shift
   done
 
+  # An explicit --dir / env always wins. Otherwise upgrade the copy already on PATH, so a re-run never makes a second one.
+  if [ -z "$dir" ]; then
+    dir="$(existing_install_dir)" || dir=""
+  fi
   if [ -z "$dir" ]; then
     [ -n "${HOME:-}" ] || die "HOME is not set; pass --dir PATH"
     dir="$HOME/.local/bin"
@@ -75,6 +87,18 @@ main() {
   say "Installing ${bin} ${version} for ${os}/${arch}"
   if [ -n "$dry_run" ]; then
     say "${base}/${asset}"
+    return 0
+  fi
+
+  # Compare with what is installed. Unreadable version (old build, binary will not run): just reinstall.
+  current=""
+  had_old=""
+  if [ -f "$dir/$bin" ]; then
+    had_old=1
+    current="$(installed_version)" || current=""
+  fi
+  if [ -n "$current" ] && [ "$current" = "$version" ] && [ -z "$force" ]; then
+    say "${bin} is already up to date (v${version}) at ${dir}/${bin}. Use --force to reinstall."
     return 0
   fi
 
@@ -110,22 +134,26 @@ main() {
   # macOS: files fetched with curl are not quarantined, but a browser download of this binary would be. Harmless if absent.
   if [ "$os" = darwin ]; then xattr -d com.apple.quarantine "$staged" >/dev/null 2>&1 || true; fi
   # >>> ADAPT: the flag that makes the binary print its version, and what to compare it with (or drop the check)
-  if ! "$staged" --version >/dev/null 2>&1; then
+  if ! "$staged" "$version_arg" >/dev/null 2>&1; then
     rm -f "$staged"
     die "the downloaded ${bin} does not run on this machine; nothing was installed"
   fi
   # <<<
+  # rename(2) over the old file: works while the old binary is running (never write into it in place).
   mv -f "$staged" "$dir/$bin"
 
-  say "Installed ${bin} ${version} to ${dir}/${bin}"
+  if [ -n "$current" ]; then say "${bin} upgraded v${current} -> v${version} at ${dir}/${bin}"
+  elif [ -n "$had_old" ]; then say "${bin} reinstalled v${version} at ${dir}/${bin}"
+  else say "${bin} installed v${version} at ${dir}/${bin}"; fi
   path_hint
 }
 
 usage() {
   cat <<'EOF'
-Usage: install.sh [--version X.Y.Z] [--dir PATH] [--dry-run]
+Usage: install.sh [--version X.Y.Z] [--dir PATH] [--force] [--dry-run]
   --version X.Y.Z  install exactly this version (default: the latest release)
-  --dir PATH       install into PATH (default: ~/.local/bin)
+  --dir PATH       install into PATH (default: where it is already installed, else ~/.local/bin)
+  --force          reinstall even when this version is already installed
   --dry-run        print the download URL and stop
 EOF
 }
@@ -171,6 +199,34 @@ asset_name() {
     *) die "${bin} ${version} has no published build for ${os}/${arch}" ;;
   esac
 }
+
+# existing_install_dir: prints the folder of a ${bin} already on PATH that this installer could have put there: a regular
+# file (not a symlink: Homebrew and friends link), in a folder we can write to, outside package-manager locations.
+# Prints nothing and fails otherwise, so the default dir is used.
+existing_install_dir() {
+  found="$(command -v "$bin" 2>/dev/null)" || return 1
+  case "$found" in
+    /*) ;;
+    *) return 1 ;;
+  esac
+  case "$found" in
+    /usr/bin/* | /bin/* | /usr/sbin/* | /sbin/* | /opt/homebrew/* | /home/linuxbrew/* | /snap/* | /nix/* | /mnt/* | */Cellar/*) return 1 ;;
+  esac
+  [ -f "$found" ] && [ ! -L "$found" ] || return 1
+  edir="${found%/*}"
+  [ -n "$edir" ] && [ -w "$edir" ] || return 1
+  printf '%s\n' "$edir"
+}
+
+# installed_version: the version the installed binary reports, e.g. "0.1.1"; fails when it cannot be read.
+# >>> ADAPT: the sed picks the first x.y.z in the output. If the real output differs (JSON, date-based versions), change it.
+installed_version() {
+  out="$("$dir/$bin" "$version_arg" 2>/dev/null)" || return 1
+  v="$(printf '%s\n' "$out" | sed -n 's/^[^0-9]*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*[0-9A-Za-z.+-]*\).*/\1/p' | head -n 1)"
+  [ -n "$v" ] || return 1
+  printf '%s\n' "$v"
+}
+# <<<
 
 check_install_dir() {
   case "$dir" in

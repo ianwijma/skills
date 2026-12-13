@@ -208,17 +208,60 @@ check_real_install() {
   if [ -z "$(ls -A "$tmpd")" ]; then record PASS "no temp dir left behind" ""
   else record FAIL "no temp dir left behind" "$(ls -A "$tmpd" | head -n 1) left in TMPDIR"; fi
 
+  if grep -qi 'installed' "$work/out"; then record PASS "fresh install says installed" ""
+  else record FAIL "fresh install says installed" "no 'installed vX' message"; fi
+
+  # Re-run: same version, so "already up to date", no download, still exactly one binary.
   if TMPDIR="$tmpd" HOME="$work/home" $runner "$script" --dir "$dir" >"$work/out" 2>&1 && [ "$(ls -A "$dir" | wc -l | tr -d ' ')" -eq 1 ] && [ -x "$f" ]; then
-    record PASS "re-run is idempotent (upgrade)" ""
+    if grep -qi 'already up to date' "$work/out"; then record PASS "re-run: already up to date, one binary" ""
+    else record FAIL "re-run: already up to date, one binary" "no 'already up to date' message (cannot read the installed version?): $(tail -n 1 "$work/out" | cut -c1-70)"; fi
   else
-    record FAIL "re-run is idempotent (upgrade)" "$(tail -n 1 "$work/out" | cut -c1-100)"
+    record FAIL "re-run: already up to date, one binary" "$(tail -n 1 "$work/out" | cut -c1-100)"
   fi
+
+  if TMPDIR="$tmpd" HOME="$work/home" $runner "$script" --dir "$dir" --force >"$work/out" 2>&1 && [ "$(ls -A "$dir" | wc -l | tr -d ' ')" -eq 1 ] && [ -x "$f" ] && ! grep -qi 'already up to date' "$work/out"; then
+    record PASS "--force reinstalls" "$(tail -n 1 "$work/out" | sed 's#/.*##' | cut -c1-60)"
+  else
+    record FAIL "--force reinstalls" "$(tail -n 1 "$work/out" | cut -c1-100)"
+  fi
+
+  # No --dir: a copy already on PATH is upgraded where it is, never a second copy in the default dir.
+  h2="$work/home2"; mkdir -p "$h2"
+  if PATH="$dir:$PATH" TMPDIR="$tmpd" HOME="$h2" $runner "$script" >"$work/out" 2>&1 && grep -qi 'already up to date' "$work/out" && [ ! -e "$h2/.local/bin" ]; then
+    record PASS "re-run without --dir finds the existing copy" ""
+  else
+    record FAIL "re-run without --dir finds the existing copy" "$(tail -n 1 "$work/out" | cut -c1-100); default dir exists: $([ -e "$h2/.local/bin" ] && echo yes || echo no)"
+  fi
+  check_upgrade_from_older
   if [ "$(ls -A "$work/home" | wc -l | tr -d ' ')" -eq 0 ]; then record PASS "no files written to HOME" ""
   else record SKIP "no files written to HOME" "script edited $(ls -A "$work/home" | head -n 1) (shell rc changes are fine if documented)"; fi
 
   if command -v bash >/dev/null 2>&1; then
     if TMPDIR="$tmpd" HOME="$work/home" bash "$script" --dir "$work/bashdir" >"$work/out" 2>&1; then record PASS "real install under bash" ""
     else record FAIL "real install under bash" "$(tail -n 1 "$work/out" | cut -c1-100)"; fi
+  fi
+}
+
+# Install the previous release pinned, then a plain re-run must upgrade to the latest ("upgraded vX -> vY").
+check_upgrade_from_older() {
+  name="pinned older release, re-run upgrades"
+  repo="$(sed -n 's/^[[:space:]]*repo="\([^"]*\)".*/\1/p' "$script" | head -n 1)"
+  if [ -z "$repo" ]; then record SKIP "$name" "cannot find repo=\"OWNER/REPO\" in the script"; return; fi
+  if ! command -v gh >/dev/null 2>&1; then record SKIP "$name" "gh not installed (needed to list releases)"; return; fi
+  tags="$(gh release list --repo "$repo" --limit 10 --exclude-pre-releases --json tagName --jq '.[].tagName' 2>/dev/null)" || tags=""
+  count="$(printf '%s\n' "$tags" | grep -c . || true)"
+  if [ "$count" -lt 2 ]; then record SKIP "$name" "repo has fewer than 2 full releases"; return; fi
+  old="$(printf '%s\n' "$tags" | sed -n '2p')"
+  old="${old#v}"
+  od="$work/older"; h3="$work/home3"; mkdir -p "$h3"
+  if ! HOME="$h3" $runner "$script" --version "$old" --dir "$od" >"$work/out" 2>&1; then
+    record SKIP "$name" "could not install previous release $old: $(tail -n 1 "$work/out" | cut -c1-60)"
+    return
+  fi
+  if HOME="$h3" $runner "$script" --dir "$od" >"$work/out" 2>&1 && grep -qi 'upgraded' "$work/out" && [ "$(ls -A "$od" | wc -l | tr -d ' ')" -eq 1 ]; then
+    record PASS "$name" "v$old -> latest, one binary"
+  else
+    record FAIL "$name" "expected 'upgraded vX -> vY': $(tail -n 1 "$work/out" | cut -c1-80)"
   fi
 }
 

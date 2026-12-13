@@ -7,6 +7,8 @@ description: >-
 
 Goal of every script: install the **latest released version** from the repo's GitHub Releases, on macOS and Linux (arm64 + x86_64), and Windows via WSL.
 
+Running the script again must **upgrade the existing install in place, never create a second copy** (checklist row 13).
+
 Input: a repo (local path or GitHub URL). `install.sh` is in the repo root unless the user names a subdirectory. Mode is your call: no file means create; a file means audit, then harden/fix/upgrade it while keeping its existing flags and behaviour where they are sound.
 
 ## Steps
@@ -35,7 +37,7 @@ Input: a repo (local path or GitHub URL). `install.sh` is in the repo root unles
 | 10 | Atomic install | `cp` to `$dir/.bin.new.$$` on the same filesystem, smoke-test it, `mv -f` |
 | 11 | No forced sudo | default `~/.local/bin`, override by `--dir` and env; PATH hint (or opt-out rc edit); warn when another copy shadows it |
 | 12 | Pinned version | `--version` and env; validate the characters (it goes in a URL) |
-| 13 | Re-run = upgrade | idempotent; replaces a running binary safely |
+| 13 | **Re-run upgrades the existing install, never a second copy** | no `--dir`/env: reuse the folder of the `$bin` already on PATH (regular file, writable dir, not Homebrew/apt/symlink); explicit dir wins. Compare installed vs target version (derive the real version command from the binary): same prints "already up to date (vX)" and exits 0 without downloading, `--force` reinstalls, different prints "upgraded vX -> vY", fresh "installed vY", unreadable version just reinstalls. Replace via `mv` over the old file, so it works while running |
 | 14 | macOS Gatekeeper | `xattr -d com.apple.quarantine` best effort; note unsigned/notarized binaries can still be blocked if downloaded by a browser |
 | 15 | Clear errors, non-zero exit | name the platform, the URL, the next step |
 | 16 | **No API rate-limit dependence on the default path** | see below |
@@ -51,7 +53,7 @@ WSL is Linux to the script. Pitfalls: installing onto `/mnt/c/...` (slow, no exe
 
 ## Verification (before saying done)
 
-Run `sh <skill-dir>/scripts/validate.sh <install.sh>` (add `--docker` on Linux when docker works; `--no-network` offline). One PASS/FAIL/SKIP line per check, exit 1 on any FAIL; fix until none. It covers syntax in every shell, shellcheck, GNU-only constructs, function wrapper, CRLF, no API call on the default path, simulated platforms (HTTP 200 per asset, Rosetta), real install into a path with a space and an apostrophe, re-run, no leftovers, failure paths, and ubuntu/alpine containers.
+Run `sh <skill-dir>/scripts/validate.sh <install.sh>` (add `--docker` on Linux when docker works; `--no-network` offline). One PASS/FAIL/SKIP line per check, exit 1 on any FAIL; fix until none. It covers syntax in every shell, shellcheck, GNU-only constructs, function wrapper, CRLF, no API call on the default path, simulated platforms (HTTP 200 per asset, Rosetta), real install into a path with a space and an apostrophe, re-run says up to date with one binary, `--force`, re-run without `--dir` finds the existing copy, pinned older release then plain re-run upgrades, no leftovers, failure paths, and ubuntu/alpine containers.
 
 **Required convention:** every script this skill writes supports `--dry-run`: print the asset URL as the last line starting with `https://`, exit 0, install nothing (the template does). Without it validate.sh SKIPs the platform checks.
 
