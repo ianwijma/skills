@@ -51,6 +51,8 @@ main() {
     record SKIP "real install + re-run" "--no-network"
   fi
   check_failures
+  check_pre_rate_limit
+  check_minimal_env
   if [ -n "$docker" ]; then
     check_docker
   fi
@@ -105,8 +107,17 @@ check_static() {
   if command -v shellcheck >/dev/null 2>&1; then
     if shellcheck "$script" >"$work/err" 2>&1; then record PASS "shellcheck" ""
     else record FAIL "shellcheck" "$(grep -c '^In ' "$work/err") finding(s); run: shellcheck $script"; fi
+  elif [ -n "$network" ] && command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    # Not installed locally: use the official image (read-only mount, throwaway container, quiet pull).
+    if docker run --rm --pull=missing -v "$script:/mnt/install.sh:ro" koalaman/shellcheck:stable /mnt/install.sh >"$work/err" 2>&1; then
+      record PASS "shellcheck (docker koalaman/shellcheck)" ""
+    elif grep -q '^In ' "$work/err"; then
+      record FAIL "shellcheck (docker koalaman/shellcheck)" "$(grep -c '^In ' "$work/err") finding(s): $(grep -m1 'SC[0-9]' "$work/err" | cut -c1-70)"
+    else
+      record SKIP "shellcheck" "docker image unavailable: $(tail -n 1 "$work/err" | cut -c1-70)"
+    fi
   else
-    record SKIP "shellcheck" "not installed (rely on CI)"
+    record SKIP "shellcheck" "not installed and no docker (rely on CI)"
   fi
 
   # GNU-only constructs, ignoring comment lines.
@@ -130,6 +141,12 @@ check_static() {
   else record FAIL "no CRLF line endings" "carriage returns found"; fi
 
   check_template_drift
+
+  # CRLF in a checked-out .sh breaks it on WSL: the repo should pin LF.
+  root="$(git -C "$(dirname "$script")" rev-parse --show-toplevel 2>/dev/null || true)"
+  if [ -z "$root" ]; then record SKIP ".gitattributes pins *.sh to LF" "script is not in a git repo"
+  elif grep -Eq '^\*\.sh[[:space:]].*eol=lf' "$root/.gitattributes" 2>/dev/null; then record PASS ".gitattributes pins *.sh to LF" ""
+  else record WARN ".gitattributes pins *.sh to LF" "add '*.sh text eol=lf' to $root/.gitattributes"; fi
 }
 
 # Everything outside the CONFIG block should equal the current template. Informational: WARN, never FAIL.
@@ -251,19 +268,41 @@ check_real_install() {
   fi
 
   # No --dir: a copy already on PATH is upgraded where it is, never a second copy in the default dir.
-  h2="$work/home2"; mkdir -p "$h2"
-  if PATH="$dir:$PATH" TMPDIR="$tmpd" HOME="$h2" $runner "$script" >"$work/out" 2>&1 && grep -qi 'already up to date' "$work/out" && [ ! -e "$h2/.local/bin" ]; then
+  # (Same HOME as the install above: the install receipt that proves the copy is ours lives there.)
+  if PATH="$dir:$PATH" TMPDIR="$tmpd" HOME="$work/home" $runner "$script" >"$work/out" 2>&1 && grep -qi 'already up to date' "$work/out" && [ ! -e "$work/home/.local/bin" ]; then
     record PASS "re-run without --dir finds the existing copy" ""
   else
-    record FAIL "re-run without --dir finds the existing copy" "$(tail -n 1 "$work/out" | cut -c1-100); default dir exists: $([ -e "$h2/.local/bin" ] && echo yes || echo no)"
+    record FAIL "re-run without --dir finds the existing copy" "$(tail -n 1 "$work/out" | cut -c1-100); default dir exists: $([ -e "$work/home/.local/bin" ] && echo yes || echo no)"
   fi
+  check_foreign_binary
   check_upgrade_from_older
-  if [ "$(ls -A "$work/home" | wc -l | tr -d ' ')" -eq 0 ]; then record PASS "no files written to HOME" ""
-  else record SKIP "no files written to HOME" "script edited $(ls -A "$work/home" | head -n 1) (shell rc changes are fine if documented)"; fi
 
   if command -v bash >/dev/null 2>&1; then
     if TMPDIR="$tmpd" HOME="$work/home" bash "$script" --dir "$work/bashdir" >"$work/out" 2>&1; then record PASS "real install under bash" ""
     else record FAIL "real install under bash" "$(tail -n 1 "$work/out" | cut -c1-100)"; fi
+  fi
+}
+
+# An unrelated program with the same name on PATH must never be overwritten: install to the default dir and warn.
+check_foreign_binary() {
+  name="foreign same-named binary is left alone"
+  bname="$(sed -n 's/^[[:space:]]*bin="\([^"]*\)".*/\1/p' "$script" | head -n 1)"
+  if [ -z "$bname" ]; then record SKIP "$name" "cannot find bin=\"...\" in the script"; return; fi
+  dd="$(sed -n 's/^default_dir="\([^"]*\)".*/\1/p' "$script" | head -n 1)"
+  case "$dd" in /*) record SKIP "$name" "absolute default_dir ($dd)"; return ;; esac
+  [ -n "$dd" ] || dd=".local/bin"
+  fd="$work/foreign"; fh="$work/home4"; mkdir -p "$fd" "$fh"
+  printf '#!/bin/sh\necho "foreign tool 9.9.9"\n' > "$fd/$bname"
+  chmod +x "$fd/$bname"
+  before="$(cat "$fd/$bname")"
+  if PATH="$fd:$PATH" TMPDIR="$tmpd" HOME="$fh" $runner "$script" >"$work/out" 2>&1; then
+    after="$(cat "$fd/$bname")"
+    if [ "$before" != "$after" ]; then record FAIL "$name" "the foreign binary was overwritten"
+    elif [ ! -x "$fh/$dd/$bname" ]; then record FAIL "$name" "nothing installed in the default dir"
+    elif grep -qi 'another' "$work/out"; then record PASS "$name" "installed to default dir, warned"
+    else record FAIL "$name" "no warning that another $bname is on PATH"; fi
+  else
+    record FAIL "$name" "install failed: $(tail -n 1 "$work/out" | cut -c1-80)"
   fi
 }
 
@@ -314,6 +353,57 @@ check_failures() {
   fi
   if HOME="$work/home" $runner "$script" --definitely-not-a-flag >/dev/null 2>&1; then record FAIL "unknown flag fails" "exit 0"
   else record PASS "unknown flag fails" ""; fi
+}
+
+# Every environment variable may be unset (containers, cron). Runs the installer under `env -i`.
+check_minimal_env() {
+  envbin="$(command -v env || true)"
+  if [ -z "$envbin" ]; then record SKIP "minimal environment (env -i)" "env not found"; return; fi
+  cdir="$(dirname "$(command -v curl 2>/dev/null || echo /usr/bin/curl)")"
+  minpath="$cdir:/usr/bin:/bin"
+  bad='unbound variable|parameter not set|: not set'
+  # No HOME and no --dir: a clean error naming HOME, never a shell "unbound variable" crash.
+  if "$envbin" -i PATH="$minpath" $runner "$script" >"$work/out" 2>&1; then
+    record FAIL "env -i, no HOME, no --dir" "exit 0 (expected a clear error)"
+  elif grep -Eqi "$bad" "$work/out" && ! grep -q '^install.sh:' "$work/out"; then
+    record FAIL "env -i, no HOME, no --dir" "shell crash: $(tail -n 1 "$work/out" | cut -c1-80)"
+  else
+    record PASS "env -i, no HOME, no --dir" "$(tail -n 1 "$work/out" | cut -c1-70)"
+  fi
+  if [ -z "$network" ]; then
+    record SKIP "env -i, install without HOME/SHELL/TMPDIR" "--no-network"
+    return
+  fi
+  if "$envbin" -i PATH="$minpath" $runner "$script" --dir "$work/envi" >"$work/out" 2>&1 && ! grep -Eqi "$bad" "$work/out"; then
+    record PASS "env -i, install with only PATH (--dir)" ""
+  else
+    record FAIL "env -i, install with only PATH (--dir)" "$(tail -n 1 "$work/out" | cut -c1-90)"
+  fi
+  mkdir -p "$work/home5"
+  if "$envbin" -i PATH="$minpath" HOME="$work/home5" $runner "$script" --dir "$work/envi2" >"$work/out" 2>&1 && ! grep -Eqi "$bad" "$work/out"; then
+    record PASS "env -i, HOME only (no SHELL), dir off PATH" ""
+  else
+    record FAIL "env -i, HOME only (no SHELL), dir off PATH" "$(tail -n 1 "$work/out" | cut -c1-90)"
+  fi
+}
+
+# --pre against a rate-limited API (stubbed curl answering 403): must stop non-zero with a clear message, never install stable.
+check_pre_rate_limit() {
+  name="--pre when rate limited stops with a clear message"
+  grep -q -- '--pre' "$script" || { record SKIP "$name" "script has no --pre"; return; }
+  real="$(command -v curl || true)"
+  [ -n "$real" ] || { record SKIP "$name" "curl not installed"; return; }
+  stub="$work/ratestub"; mkdir -p "$stub"
+  printf '#!/bin/sh\ncase "$*" in *api.github.com*) printf "\\n403"; exit 0;; esac\nexec "%s" "$@"\n' "$real" > "$stub/curl"
+  chmod +x "$stub/curl"
+  rm -rf "$work/prerl"
+  if PATH="$stub:$PATH" HOME="$work/home" $runner "$script" --pre --dir "$work/prerl" >"$work/out" 2>&1; then
+    record FAIL "$name" "exit 0 (installed something instead?)"
+  elif grep -q 'GITHUB_TOKEN' "$work/out" && [ -z "$(ls -A "$work/prerl" 2>/dev/null)" ]; then
+    record PASS "$name" ""
+  else
+    record FAIL "$name" "no GITHUB_TOKEN hint, or files left: $(tail -n 1 "$work/out" | cut -c1-70)"
+  fi
 }
 
 # ---- 5. docker -------------------------------------------------------------------------------------------------

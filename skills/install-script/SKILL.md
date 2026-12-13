@@ -5,70 +5,73 @@ description: >-
 ---
 # install-script
 
-Goal of every script: install the **latest released version** from the repo's GitHub Releases, on macOS and Linux (arm64 + x86_64), and Windows via WSL.
+Goal of every script: install the **latest released version** from the repo's GitHub Releases, on macOS and Linux (arm64 + x86_64), and Windows via WSL. Running it again **upgrades the existing install in place, never a second copy** (row 13).
 
-Running the script again must **upgrade the existing install in place, never create a second copy** (checklist row 13).
+## Finish in one go
 
-Scripts must look the same in every repo. `references/template-install.sh` is the **canonical script**: all project-specific values live in its one `CONFIG START/END` block (repo, binary, asset mapping, archive format, checksum file, `version_arg`, default dir, env names, hooks `extra_flag` / `custom_latest` / `post_install`). Everything outside that block stays byte-identical to the template.
+Do not stop to ask. Take the default for every choice and list the choices taken in the report. Defaults, so nothing is "decision needed":
+- rewrite onto the template, keep the public interface (flags, env vars, default dir, messages);
+- add the CI `install` job, add `.gitattributes` (`*.sh text eol=lf`) when missing;
+- update every doc/source place that prints or mentions the install command (grep README, docs, source for `install.sh`, `| bash`, `| sh`, in-app update hints) so they match the script;
+- apply small adjacent fixes instead of listing them as open points.
 
-Input: a repo (local path or GitHub URL). `install.sh` is in the repo root unless the user names a subdirectory. No file means create from the template. An existing file means: audit it against the checklist, then **rewrite it onto the template**, carrying over its public interface (flags, env vars, default dir, messages users may depend on) so existing install commands keep working.
+Finish the delivery too: commit on a branch, open the PR (base = the repo's default branch, or the branch/PR the user names), wait for the PR's CI `install` job and fix failures until green, or until a failure is clearly outside the script. Report the final CI state per runner.
+
+Only what you truly cannot do goes on one **Needs you** line (publishing a missing GitHub release, testing on real WSL). Template gaps found on the way are reported as **Skill feedback** so the skill gets improved, not worked around silently.
+
+## The template
+
+`references/template-install.sh` is the **canonical script**. All project-specific values live in its one `CONFIG START/END` block (repo, binary, asset mapping, archive format, checksum file, `version_arg`, `identity_pattern`, default dir, env names, `allow_pre`, `modify_path`, hooks `extra_flag` / `post_install`). Everything outside that block stays byte-identical. Body change needed = template change: edit the template, bump `# install-script template vN` (bump on any body change), report it as skill feedback. Outdated script (older or no marker): re-fill the current template from its old CONFIG values.
 
 ## Steps
 
-1. **Inspect the real releases first. Never guess asset names.**
-   `gh release list --repo O/R` then `gh release view <tag> --repo O/R --json assets,isPrerelease --jq '.assets[].name'`.
-   Derive: OS/arch to asset mapping, archive format (tar.gz/zip/raw), where the binary sits in the archive, checksum file name and line format, tag prefix (`v`), musl vs glibc.
-2. **Zero releases: stop.** Write nothing. Tell the user a release is needed first.
-3. **Platform gaps.** For each of linux/darwin x x86_64/arm64 with no asset: the script must die with a clear message for that platform (`asset_name` default branch), and you report the gap. If Windows assets exist, mention once that a native `install.ps1` is possible (out of scope unless asked).
-4. **Write.** Copy the template, fill only the CONFIG block (placeholders `__OWNER__/__REPO__/__BIN__`, `MYTOOL_`). Re-implement the project's old flags in `extra_flag`, `custom_latest`, `post_install`; do not edit the body. A needed change to the body is a template change: edit the template, bump the marker `# install-script template vN` (any change to the body), and say so.
-   **Outdated script** (marker older than the template, or none): re-fill the current template from the old CONFIG values; validate.sh's template check shows the drift.
-5. **Verify** (below), then **report**, listing anything dropped or changed in behaviour versus the old script.
+Input: a repo (path or URL); `install.sh` in the root unless told otherwise. No file: create. File: audit, then rewrite onto the template.
 
-## Hardening checklist (tick each, before and after)
+1. **Inspect the real releases. Never guess asset names.** `gh release list --repo O/R`, `gh release view <tag> --repo O/R --json assets --jq '.assets[].name'`. Derive OS/arch mapping, archive format, binary path inside, checksum file and format, tag prefix, musl vs glibc. Run the real binary for its version output (`version_arg`, `identity_pattern`).
+2. **Zero releases: stop**, write nothing, tell the user a release is needed first. Also report git tags that have no GitHub release (`git ls-remote --tags` vs `gh release list`).
+3. **Platform gaps:** a missing linux/darwin x x86_64/arm64 asset makes the script die clearly for it (`asset_name`); report the gap. Windows assets exist: mention once that `install.ps1` is possible.
+4. **Write** the CONFIG block only; carry old flags over via `allow_pre`, `modify_path`, `extra_flag`, `post_install`. List anything dropped or changed in behaviour.
+5. **Repo hygiene:** `.gitattributes`, doc and source references, CI job (below).
+6. **Verify**, **deliver the PR**, **report**.
+
+## Hardening checklist (the template passes all; tick each, before and after)
 
 | # | Check | Notes |
 |---|---|---|
-| 1 | POSIX sh, or bash 3.2 safe | macOS has bash 3.2: no `declare -A`, `${x,,}`, `mapfile`, `&>>`; `${arr[@]}` empty + `set -u` needs `${arr[@]+"${arr[@]}"}` |
-| 2 | `set -eu`, pipefail where available | `(set -o pipefail) 2>/dev/null && set -o pipefail` |
-| 3 | Whole script in a function, called on the last line | truncated `curl \| sh` runs nothing |
-| 4 | curl `--fail --location --proto '=https' --proto-redir '=https' --tlsv1.2 --retry 3` | wget fallback (`--https-only`) |
-| 5 | uname mapping | x86_64/amd64, arm64/aarch64; Rosetta (`sysctl -n sysctl.proc_translated` = 1 means arm64); musl vs glibc if both shipped; unknown OS/arch dies clearly |
-| 6 | Checksum verified when published | `sha256sum`, else `shasum -a 256`, else `openssl dgst -sha256`; strip `*` in `name` column; mismatch installs nothing |
-| 7 | `mktemp -d` with explicit template + cleanup trap | `trap 'rm -rf "$tmp"' EXIT` with global `$tmp`; never bake the path into the trap string (an apostrophe in the dir broke this); BSD `mktemp -d` ignores `$TMPDIR` without a template |
-| 8 | Quote every expansion | test paths with a space and an apostrophe |
-| 9 | No GNU-only tools | `sort -V` (BSD orders 1.3.0-rc.1 after 1.3.0: sort on a zero-padded awk key with `LC_ALL=C sort`), `sed -i`, `readlink -f`, `grep -P`, `date -d`, `mktemp --tmpdir`, `cp --`, `stat -c` |
-| 10 | Atomic install | `cp` to `$dir/.bin.new.$$` on the same filesystem, smoke-test it, `mv -f` |
-| 11 | No forced sudo | default `~/.local/bin`, override by `--dir` and env; PATH hint (or opt-out rc edit); warn when another copy shadows it |
-| 12 | Pinned version | `--version` and env; validate the characters (it goes in a URL) |
-| 13 | **Re-run upgrades the existing install, never a second copy** | no `--dir`/env: reuse the folder of the `$bin` already on PATH (regular file, writable dir, not Homebrew/apt/symlink); explicit dir wins. Compare installed vs target version (derive the real version command from the binary): same prints "already up to date (vX)" and exits 0 without downloading, `--force` reinstalls, different prints "upgraded vX -> vY", fresh "installed vY", unreadable version just reinstalls. Replace via `mv` over the old file, so it works while running |
-| 14 | macOS Gatekeeper | `xattr -d com.apple.quarantine` best effort; note unsigned/notarized binaries can still be blocked if downloaded by a browser |
-| 15 | Clear errors, non-zero exit | name the platform, the URL, the next step |
-| 16 | **No API rate-limit dependence on the default path** | see below |
-| 17 | Help text, `--dry-run` | dry-run prints the URL; it makes step "simulated platforms" cheap |
+| 1 | POSIX sh / bash 3.2 safe | no `declare -A`, `${x,,}`, `mapfile`; empty array + `set -u` |
+| 2 | `set -eu`, pipefail where available | |
+| 3 | Whole script in a function, called last | truncated `curl \| sh` runs nothing |
+| 4 | curl `--fail --location --proto '=https' --proto-redir '=https' --tlsv1.2 --retry 3`, wget fallback | |
+| 5 | uname mapping | amd64/aarch64 aliases, Rosetta, musl vs glibc, unknown OS/arch dies clearly |
+| 6 | Checksum verified when published | sha256sum / shasum -a 256 / openssl; mismatch installs nothing |
+| 7 | `mktemp -d` with template + trap reading `$tmp` | never bake the path into the trap (apostrophe) |
+| 8 | Quote everything | test a path with space + apostrophe |
+| 9 | No GNU-only tools | `sort -V`, `sed -i`, `readlink -f`, `grep -P`, `date -d`, `stat -c`; `grep -q` in a pipe under pipefail (SC2337) |
+| 10 | Atomic install | stage in the target dir, smoke-test, `mv -f` (works while running) |
+| 11 | No forced sudo | `~/.local/bin`, `--dir`/env, PATH hint or rc edit with `--no-modify-path` |
+| 12 | Pinned version | `--version`/env, characters validated |
+| 13 | **Re-run upgrades in place, never a second copy** | no `--dir`: reuse the PATH copy **only if proven ours** (install receipt + optional `identity_pattern`; regular file, writable, not a symlink), else default dir plus a warning about the other binary (danobi/prr vs ianwijma/prr). Same version: "already up to date (vX)", no download, `--force` gives "reinstalled vX"; different: "upgraded vX -> vY"; fresh: "installed vY" |
+| 14 | macOS Gatekeeper | quarantine xattr removal, best effort |
+| 15 | Clear errors, non-zero exit | platform, URL, next step |
+| 16 | **No API on the default path** | latest via the `/releases/latest` redirect. `--pre` needs the API: `GITHUB_TOKEN` to api.github.com only; 403/429 or failure stops non-zero naming `GITHUB_TOKEN` and `--version`; **never installs stable instead** |
+| 17 | `--help`, `--dry-run` | dry-run prints the asset URL as the last `https://` line (validate.sh needs it) |
+| 18 | **Every env var may be unset** | `${HOME:-}`, `${SHELL:-}`, `${PATH:-}`, `${TMPDIR:-/tmp}`; missing HOME gives a clear error. `env -i` check in validate.sh |
+| 19 | Downloaded binary reports the target version | when readable; mismatch fails, nothing replaced |
 
-### Latest version without the API
-`GET api.github.com/repos/O/R/releases/latest` returns 403 after 60 anonymous requests/hour per IP, and scripts misreported that as "no release". Resolve the default via the redirect instead:
-`curl -fsSIL -o /dev/null -w '%{url_effective}' https://github.com/O/R/releases/latest` ends in `/releases/tag/<tag>`. Landing on `/releases` means no full release.
-Pre-releases need the API: send `Authorization: Bearer $GITHUB_TOKEN` when set (to api.github.com only), and on 403/429 print a rate-limit message that names `GITHUB_TOKEN` and `--version`. Never say "no release" for a 403.
+Notes: WSL is Linux to the script. Pitfalls: `/mnt/c` install dirs (warned), Windows `.exe` earlier on PATH (hint), CRLF (`.gitattributes`), git-bash/MSYS dies pointing to WSL.
 
-### WSL notes
-WSL is Linux to the script. Pitfalls: installing onto `/mnt/c/...` (slow, no exec bit; warn), Windows `.exe` earlier on PATH shadowing the install (`command -v` check), CRLF line endings in the script (`set -eu\r` fails with "Illegal option -"; check `.gitattributes` has `*.sh text eol=lf`), and `uname -s` is Linux (git-bash/MSYS/Cygwin report MINGW*/MSYS*/CYGWIN*: die and point to WSL).
+## Verification
 
-## Verification (before saying done)
+Run `sh <skill-dir>/scripts/validate.sh <install.sh>` (`--docker` on Linux when docker works; `--no-network` offline). One PASS/FAIL/WARN/SKIP line per check, exit 1 on FAIL; fix until none. WARN on "matches current template" = body drifted: restore it. It covers syntax in every shell, shellcheck (local or docker image), GNU-only constructs, wrapper, CRLF, `.gitattributes`, no API on default path, simulated platforms (HTTP 200, Rosetta), real install in a path with space + apostrophe, re-run up to date, `--force`, existing copy found, foreign same-named binary left alone, pinned older release then upgrade, `--pre` rate limit, `env -i`, failure paths, ubuntu/alpine containers.
 
-Run `sh <skill-dir>/scripts/validate.sh <install.sh>` (add `--docker` on Linux when docker works; `--no-network` offline). One PASS/FAIL/WARN/SKIP line per check, exit 1 on any FAIL; fix until none. A WARN on "matches current template" means the body drifted from the template: restore it (or report why). It covers syntax in every shell, shellcheck, GNU-only constructs, function wrapper, CRLF, no API call on the default path, simulated platforms (HTTP 200 per asset, Rosetta), real install into a path with a space and an apostrophe, re-run says up to date with one binary, `--force`, re-run without `--dir` finds the existing copy, pinned older release then plain re-run upgrades, no leftovers, failure paths, and ubuntu/alpine containers.
+**CI job** (add when the repo has `.github/workflows/`): matrix `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15-intel` (Intel), `macos-latest` (arm). `macos-13` is retired. Steps: `sh install.sh --dir "$RUNNER_TEMP/bin" --no-modify-path`, run `"$RUNNER_TEMP/bin/<bin>" --version`, second run must print `already up to date`. Re-check labels against the GitHub-hosted runners docs when unsure.
 
-**Required convention:** every script this skill writes supports `--dry-run`: print the asset URL as the last line starting with `https://`, exit 0, install nothing (the template does). Without it validate.sh SKIPs the platform checks.
+State plainly what was not tested: the SKIP lines, plus what validate.sh cannot cover (real macOS until CI runs, bash 3.2, WSL, wget-only, checksum mismatch, version mismatch, live rate limit).
 
-Then:
-- CI: suggest a job on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-13` (Intel), `macos-latest` (arm) that runs `sh install.sh --dir "$RUNNER_TEMP/bin"` and `"$RUNNER_TEMP/bin/<bin>" --version`. Add it when the repo has `.github/workflows/`; otherwise offer it. Do not open PRs or push unless asked.
-
-State plainly what was not tested: the SKIP lines, plus what validate.sh cannot cover (real macOS, bash 3.2, WSL, wget-only, checksum mismatch, rate-limit and `GITHUB_TOKEN` paths).
-
-## Report format
+## Report
 
 | Check | Before | After |
 |---|---|---|
-| (the 17 rows, or just the ones that changed) | fail/ok | ok |
+| (rows that changed) | fail/ok | ok |
 
-Then: **Tested** (list), **Not tested** (list), **Platform gaps** (if any), **Decisions needed** (if any). Keep it short.
+Then: **Choices taken**, **Dropped/changed behaviour**, **Tested**, **Not tested**, **CI per runner**, **Platform gaps**, **Needs you** (one line), **Skill feedback**.
