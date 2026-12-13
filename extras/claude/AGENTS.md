@@ -8,6 +8,8 @@
 - Whenever you need any input, decision or feedback from me, use the input request modal (AskUserQuestion / request_user_input). Never write the questions as a list in chat.
 - One question per decision. Ask many in a row if needed; 20 modals beats one list.
 - Give every option you think is reasonable, recommended one first. I can type my own answer in the free-text field.
+- A question about something visual: first post an image in the thread that shows exactly the options of that question, titled like the question ("Question 1 of 6") and with the same option names. Up to 4 images at once is fine, because one modal can hold 4 questions; post the images first, then ask those questions together. Never refer to a picture I have not just been shown.
+- No text or ASCII mock-ups inside the question modal (no option previews). Pictures go in the thread, the modal holds only the question and the options.
 
 ## Global instructions
 - My global AGENTS.md / CLAUDE.md is managed with Skillshare, using its extras feature. Make every change to it there, never by editing ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md or any other synced copy directly.
@@ -17,6 +19,10 @@
 - Show every visual change as an image, before and after side by side. Use a video only when it is really needed, for example for movement.
 - When we have made the same kind of comparison by hand about three times, ask me whether to build a tool for it. Do not start on it unasked.
 - Such a tool is global: part of a skill, managed with Skillshare, usable in every project.
+
+## Artifacts
+- "Artifact" always means my Personal Artifacts server (`pa` CLI, `personal-artifacts` skill). Never use Claude artifacts (Artifact tool, claude-artifacts MCP).
+- Why: `pa` is a local CLI, so any agent can publish and update the same page. Claude artifacts are tied to one Claude account, so other agents can't update them.
 
 ## Worktrees
 - Before you finish work in a worktree, delete node_modules, target and other build output.
