@@ -49,17 +49,16 @@ Pre-releases need the API: send `Authorization: Bearer $GITHUB_TOKEN` when set (
 ### WSL notes
 WSL is Linux to the script. Pitfalls: installing onto `/mnt/c/...` (slow, no exec bit; warn), Windows `.exe` earlier on PATH shadowing the install (`command -v` check), CRLF line endings in the script (`set -eu\r` fails with "Illegal option -"; check `.gitattributes` has `*.sh text eol=lf`), and `uname -s` is Linux (git-bash/MSYS/Cygwin report MINGW*/MSYS*/CYGWIN*: die and point to WSL).
 
-## Verification (all of it, before saying done)
+## Verification (before saying done)
 
-1. `shellcheck install.sh` if installed (say so if not; rely on CI). `sh -n`, plus `dash -n` and `bash -n`.
-2. Real install into a temp dir on this machine; run the binary.
-3. Re-run into the same dir: upgrade works, no leftover `.new`/temp dirs in the dir or `$TMPDIR`.
-4. `--dir` with a space and an apostrophe, under dash and bash.
-5. Simulated platforms: stub `uname` (and `sysctl` for Rosetta) on `PATH`, run `--dry-run` for every OS/arch pair, then `curl -sIL -o /dev/null -w '%{http_code}'` the printed URL (expect 200). Also unsupported uname values must die cleanly.
-6. Failure paths: bad version string, nonexistent version (404 message), unknown flag, truncated script piped to `sh` (nothing installed).
-7. CI: suggest a job on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-13` (Intel), `macos-latest` (arm) that runs `sh install.sh --dir "$RUNNER_TEMP/bin"` and `"$RUNNER_TEMP/bin/<bin>" --version`. Add it when the repo has `.github/workflows/`; otherwise offer it. Do not open PRs or push unless asked.
+Run `sh <skill-dir>/scripts/validate.sh <install.sh>` (add `--docker` on Linux when docker works; `--no-network` offline). One PASS/FAIL/SKIP line per check, exit 1 on any FAIL; fix until none. It covers syntax in every shell, shellcheck, GNU-only constructs, function wrapper, CRLF, no API call on the default path, simulated platforms (HTTP 200 per asset, Rosetta), real install into a path with a space and an apostrophe, re-run, no leftovers, failure paths, and ubuntu/alpine containers.
 
-State plainly what was not tested (real macOS, bash 3.2, wget path, musl/Alpine, WSL, checksum mismatch, rate-limit path, `GITHUB_TOKEN` path), whichever apply.
+**Required convention:** every script this skill writes supports `--dry-run`: print the asset URL as the last line starting with `https://`, exit 0, install nothing (the template does). Without it validate.sh SKIPs the platform checks.
+
+Then:
+- CI: suggest a job on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-13` (Intel), `macos-latest` (arm) that runs `sh install.sh --dir "$RUNNER_TEMP/bin"` and `"$RUNNER_TEMP/bin/<bin>" --version`. Add it when the repo has `.github/workflows/`; otherwise offer it. Do not open PRs or push unless asked.
+
+State plainly what was not tested: the SKIP lines, plus what validate.sh cannot cover (real macOS, bash 3.2, WSL, wget-only, checksum mismatch, rate-limit and `GITHUB_TOKEN` paths).
 
 ## Report format
 
