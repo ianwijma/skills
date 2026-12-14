@@ -18,8 +18,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/babysit-pr",
-      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
-      "hash": "sha256-e55cb08b68079a4c6062a65a045208882117ac2a7d85dbd74e241aa6cdd35fb1",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "hash": "sha256-f1170c6899be23667881466c80183ed2a4a49e96375cb101a8d85137cfa3a833",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/council": {
@@ -27,8 +27,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/council",
-      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
-      "hash": "sha256-570c1dbaede9bd92af8e2916e053427a93df8199d35588e6db2763a6a98e5a3a",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "hash": "sha256-77e50c7589d4cd9f1a039c2fa27c264445876a676661ee003c82911ca3f27671",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/file-pr": {
@@ -45,8 +45,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/full-send",
-      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
-      "hash": "sha256-cc16c13c98dc4480db21970954b77e70ee44f3bee5c1030d422261158eaac8c4",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "hash": "sha256-285c1a88594f0abbf74cbf8ea75262e629c0ba25b70f14cc52437114bdd29e28",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/full-stop": {
@@ -54,8 +54,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/full-stop",
-      "commit": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
-      "hash": "sha256-a7bbbd1e6fc5f5ca199288b908553157e88de88d2a04636366394354813567db",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "hash": "sha256-27534affd65c93e0ae15d2aacb31b6e8939ae38f44982ae6d2e8efc0cf9ed8b3",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/leaving-pr-comments": {
@@ -72,8 +72,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/modernize",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
-      "hash": "sha256-e32b72e5ea7ce089f5cbbc1738dcf811c240a353daf761928df5058cdbf3041a",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "hash": "sha256-f1a497e26be996e54741e5c44d909af8aa9fb5313b94373294c2a4c107d02a2b",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/sol-loop": {
@@ -81,8 +81,8 @@
       "source": "https://github.com/t3dotgg/tstack.git",
       "ref": null,
       "path": "skills/sol-loop",
-      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
-      "hash": "sha256-7c2ce2513bbb06339fb540e4b319f319ca901e2d421441adc20be8b6f10f7e93",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "hash": "sha256-d2fd9514b2569d22e862b8223d293fa4f141d7e47fa71cc47f729be73ab4d190",
       "agents": "all"
     },
     "repo://github.com/t3dotgg/tstack/takeover": {
