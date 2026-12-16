@@ -67,6 +67,7 @@ For project work in a repo. Skip it for small one-off threads.
   5. Process. If the repo has other docs the decision touches (plan, spec, architecture, README), have a `coder` update them and note the paths under "written into". Skip this step when the repo has no such docs.
 - A database or storage schema is always one of these questions. Have the architect propose it, have a `reviewer` check it for design fit and migration cost, and put it in **To be confirmed**. No `coder` starts on it before the user confirms.
 - Only you ask the user. Nothing counts as decided until the user has confirmed it.
+- Ask up front, in any thread: put all open design and user choices to the user in one batch at the start, batched across tasks where possible. Work continues on the recommended default meanwhile instead of stalling; rework only if the user picks differently.
 - Search the decisions file for a topic; do not read it whole. Name its path in every brief so workers search it before they start.
 
 ## Briefs
@@ -94,6 +95,7 @@ Ask for this in every brief:
 - Do not re-read what a subagent already summarized.
 - Pass work between agents by file path, not through your own context.
 - Do not poll running agents. Wait for the notification.
+- Never poll PRs, CI or threads with sleep loops. To wait on PRs/CI use `watch_pull_request` and end the turn; to wait on child threads use `t3_thread_wait` or task notifications. No loops over `gh pr list`, `gh pr checks` or `git status`.
 - Do not switch your own model or fast mode mid-thread; it drops the prompt cache.
 
 ## Large output goes to a file
@@ -119,6 +121,7 @@ More agents means more total tokens. Fan out only when the parts are truly indep
 
 - Workers run only the affected tests, one at a time.
 - A full suite or build runs once, in one `coder`, with output sent to a file and only the tail reported.
+- Long tests, e2e and builds run with Bash `run_in_background`, output to a scratchpad file; wait for the completion notification. No `sleep` plus `tail` loops, no load-average wait loops.
 
 ## Judge by cost per finished task
 
