@@ -150,7 +150,7 @@
     return String(str).replace(/\{(dur|until|kg|perkg|warnLow|warnHigh)(?::([^}]+))?\}/g, function (all, k, arg) {
       if (k === "kg") return kg(W);
       if (k === "warnLow" || k === "warnHigh") return String(Wc[k] != null ? Wc[k] : "");
-      if (k === "perkg") { var m = /^\s*([\d.]+)\s*(.*)$/.exec(arg || ""); return m ? Math.round(parseFloat(m[1]) * W) + (m[2] ? " " + m[2] : "") : all; }
+      if (k === "perkg") { var m = /^\s*([\d.]+)\s*(.*)$/.exec(arg || ""); return m ? (function (v) { return v < 10 ? Math.round(v * 10) / 10 : Math.round(v); })(parseFloat(m[1]) * W) + (m[2] ? " " + m[2] : "") : all; }
       if (!(arg in P.at)) return all;
       return k === "dur" ? fmtDur(P.dur[arg]) : fmtDur(r5(P.at[arg]));
     });
@@ -161,9 +161,11 @@
   //   points: [{ type: "meater" | "searwood", label, at: 0..1 along the length (pieces: picks the piece), angle: degrees around the meat, 0 = from the top }] }
   var PROBE_NAMES = { meater: "MEATER Pro XL", searwood: "Searwood probe" };
   var probeType = function (p) { return p.type === "searwood" ? "searwood" : "meater"; };
-  (function () {   // limits: 4 MEATER, 2 Searwood, 6 in all. Draw anyway, warn in the console.
-    var pts = PR.points || [], nm = pts.filter(function (p) { return probeType(p) === "meater"; }).length, ns = pts.length - nm;
+  var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); };
+  (function () {   // null points are skipped; limits: 4 MEATER, 2 Searwood, 6 in all. Draw at most 6, warn in the console.
+    var pts = (PR.points || []).filter(Boolean), nm = pts.filter(function (p) { return probeType(p) === "meater"; }).length, ns = pts.length - nm;
     if (!pts.length || pts.length > 6 || nm > 4 || ns > 2) console.warn("COOK.probes: use 1-6 probes, at most 4 meater and 2 searwood (got " + nm + " meater, " + ns + " searwood).");
+    PR = Object.assign({}, PR, { points: pts.slice(0, 6) });
   })();
   function probeDiagramSvg(cfg, names) {
     var shape = cfg.shape || "roll", slab = shape === "slab", pcs = shape === "pieces", flat = slab || pcs, spit = cfg.onSpit !== false && !flat, P = cfg.points || [];
@@ -173,7 +175,7 @@
     var st = function (c) { return ' style="' + c + '"'; };
     var badge = function (x, y, n) { return '<circle cx="' + n1(x) + '" cy="' + n1(y) + '" r="9"' + st("fill:var(--ring)") + '/><text x="' + n1(x) + '" y="' + n1(y + 4.5) + '" text-anchor="middle"' + st("fill:var(--paper);font:700 13px var(--body)") + ">" + n + "</text>"; };
     var bottom = spit ? 276 : flat ? 128 : 170;
-    o.push('<svg class="pdiag" viewBox="0 -16 360 ' + (bottom + 16) + '" role="img" aria-label="Probe placement: ' + names.map(function (t, i) { return (i + 1) + " " + PROBE_NAMES[probeType(P[i])] + ", " + t.replace(/<[^>]*>/g, ""); }).join("; ") + '">');
+    o.push('<svg class="pdiag" viewBox="0 -16 360 ' + (bottom + 16) + '" role="img" aria-label="Probe placement: ' + names.map(function (t, i) { return (i + 1) + " " + PROBE_NAMES[probeType(P[i])] + ", " + esc(t.replace(/<[^>]*>/g, "")); }).join("; ") + '">');
     o.push('<defs><linearGradient id="pdw" x1="0" y1="0" x2="0" y2="1"><stop offset="0"' + st("stop-color:var(--w-hi)") + '/><stop offset=".55"' + st("stop-color:var(--w-mid)") + '/><stop offset="1"' + st("stop-color:var(--w-lo)") + "/></linearGradient></defs>");
     if (flat) o.push('<line x1="10" y1="' + (CY + R + 8) + '" x2="350" y2="' + (CY + R + 8) + '"' + st("stroke:var(--muted);stroke-width:3") + "/>");
     var bodyStyle = st("fill:url(#pdw);stroke:var(--w-dk);stroke-width:2");
@@ -299,7 +301,7 @@
 
     $("summary").innerHTML = stages.filter(function (s) { return s.tile; }).map(function (s) {
       var hh = r5(P.at[s.id]), c = fmtClock(startMin + hh);
-      return '<div class="' + (s.serve ? "eat" : "") + '"><span class="k">' + s.emoji + " " + s.tile + '</span><span class="v">' + c.t + '</span><span class="d">' + (c.day ? dayLabel(c.day) : (hh === 0 ? "at start" : "+" + fmtDur(hh))) + "</span></div>";
+      return '<div class="' + (s.serve ? "eat" : "") + '"><span class="k">' + s.emoji + " " + fx(s.tile) + '</span><span class="v">' + c.t + '</span><span class="d">' + (c.day ? dayLabel(c.day) : (hh === 0 ? "at start" : "+" + fmtDur(hh))) + "</span></div>";
     }).join("");
 
     // Examples: from the same time model. startAt = grill-on time, eatAt = serve time. weightKg fixes the weight, else the current one.
@@ -310,7 +312,7 @@
       var rows = x.eatAt ? [["Weight", kg(w) + " kg"]] : [];
       (x.show || []).forEach(function (id) {
         var st = stages.filter(function (q) { return q.id === id; })[0], c = fmtClock(s0 + r5(Px.at[id]));
-        rows.push([st.row || st.name, c.t + (c.day ? " (" + dayLabel(c.day).toLowerCase() + ")" : "")]);
+        rows.push([fill(st.row || st.name, Px, w),c.t + (c.day ? " (" + dayLabel(c.day).toLowerCase() + ")" : "")]);
       });
       return '<div class="ex"><h3>' + fill(x.title, Px, w) + '</h3><div class="big">' + big + "</div><dl>" +
         rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" + (x.note ? "<p>" + fill(x.note, Px, w) + "</p>" : "") + "</div>";

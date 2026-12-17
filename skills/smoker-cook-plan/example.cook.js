@@ -74,7 +74,7 @@ window.COOK = {
     { id: "start", at: 0, name: "Start the grill", emoji: "🔌", tile: "Grill start", grill: "SmokeBoost 80°C / 176°F",
       actions: ["Turn on the grill in SmokeBoost. Close the lid."] },
     { id: "on", after: "start", add: 15, name: "Put the pork on", emoji: "💨", same: true,
-      actions: ["Fit the spit, start the motor, close the lid. SmokeBoost runs 1 h.", "Set MEATER alerts at 60°C and 70°C on probes 1 and 2."] },
+      actions: ["Fit the spit, start the motor, close the lid. SmokeBoost runs {dur:smoke}.", "Set MEATER alerts at 60°C and 70°C on probes 1 and 2."] },
     { id: "smoke", after: "on", add: 60, name: "Turn up to 175°C", emoji: "🔥", grill: "175°C / 350°F",
       actions: ["Turn SmokeBoost off. Set 175°C / 350°F."],
       why: "the centre must pass 60°C within about 4 h. Below that, bacteria make toxins." },
