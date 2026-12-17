@@ -142,7 +142,7 @@
       }
     },
     "smoker-cook-plan": {
-      "source": "/home/ian/personal-assistant/.claude/skills/smoker-cook-plan",
+      "source": "/home/ian/.config/skillshare/skills/smoker-cook-plan",
       "type": "local",
       "installed_at": "2026-12-18T01:22:26.089901028+11:00",
       "file_hashes": {

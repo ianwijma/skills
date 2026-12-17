@@ -36,6 +36,7 @@ window.COOK = {
   // Prep cards: { title (start with an emoji), lines, why? }
   prep: { eyebrow: "1–2 days before cooking", title: "Skin prep", cards: [
     { title: "🧂 1–2 days before", lines: [
+      "Rub the <b>inside of the roll and the cut ends</b> with your BBQ rub. Keep it off the skin.",
       "<b>Roll and tie</b> tight, skin outside, thin end tucked in. Tie every 2–3 cm. Trim the ends.",
       "Uncut skin: score 1 cm apart, into the fat, <b>not the meat</b>.",
       "Optional: pour boiling water over the skin. Pat dry.",
@@ -44,7 +45,7 @@ window.COOK = {
     ], why: "dry skin crisps." },
     { title: "🌅 On cooking day", lines: [
       "Brush off wet salt. Pat the skin dry.",
-      "Season the cut ends, not the skin. <b>No oil yet.</b>",
+      "<b>No oil yet.</b>",
       "Take the pork out just before loading.",
       "Empty heatproof drip tray under the spit. Apple or cherry pellets."
     ] }
