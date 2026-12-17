@@ -1,0 +1,252 @@
+/* Cook plan engine styles. Layout: one narrow column like a butcher's ticket, under a smoky hero photo. Charcoal, ember and copper, with grain over everything. */
+:root {
+  --paper: #e6ddd1;
+  --sheet: #f2ebe1;
+  --ink: #221a15;
+  --muted: #6b5a4e;
+  --line: #d0c1af;
+  --ring: #b3471d;
+  --ring-soft: #efcdb8;
+  --ember: #b5601e;
+  --ember-soft: #f1dbbd;
+  --smoke: #4f5d65;
+  --smoke-soft: #d8dedf;
+  --char: #120e0c;
+  --glow: #e9923f;
+  /* Fresh-cut pine, like a new barn or shed: light planks, steel nails, crisp plank joints, a soft planed grain and a bevel. */
+  --w-hi: #f2d28f; --w-mid: #e0b45f; --w-lo: #c18f3c; --w-dk: #6e4a1c; --w-nail: #d6dade;
+  --wood-h:
+    radial-gradient(circle at 12px 50%, var(--w-nail) 0 1.1px, #6f777d 1.4px 2.2px, rgba(90,55,12,.35) 2.4px 3.4px, transparent 3.8px) 0 0 / 230px 100% repeat-x,
+    radial-gradient(circle at 218px 50%, var(--w-nail) 0 1.1px, #6f777d 1.4px 2.2px, rgba(90,55,12,.35) 2.4px 3.4px, transparent 3.8px) 0 0 / 230px 100% repeat-x,
+    linear-gradient(90deg, transparent calc(100% - 2px), rgba(100,62,18,.55) calc(100% - 2px)) 0 0 / 230px 100% repeat-x,
+    linear-gradient(90deg, rgba(255,255,255,.14) 50%, transparent 50%) 0 0 / 460px 100% repeat-x,
+    repeating-linear-gradient(180deg, rgba(160,105,30,.13) 0 1px, transparent 1px 4px, rgba(255,255,255,.14) 4px 5px, transparent 5px 8px),
+    linear-gradient(180deg, rgba(255,255,255,.55) 0 1px, transparent 1px calc(100% - 2px), rgba(100,62,18,.4) calc(100% - 2px)),
+    linear-gradient(180deg, var(--w-hi), var(--w-mid) 55%, var(--w-lo));
+  --wood-v:
+    radial-gradient(circle at 50% 12px, var(--w-nail) 0 1.1px, #6f777d 1.4px 2.2px, rgba(90,55,12,.35) 2.4px 3.4px, transparent 3.8px) 0 0 / 100% 230px repeat-y,
+    radial-gradient(circle at 50% 218px, var(--w-nail) 0 1.1px, #6f777d 1.4px 2.2px, rgba(90,55,12,.35) 2.4px 3.4px, transparent 3.8px) 0 0 / 100% 230px repeat-y,
+    linear-gradient(180deg, transparent calc(100% - 2px), rgba(100,62,18,.55) calc(100% - 2px)) 0 0 / 100% 230px repeat-y,
+    linear-gradient(180deg, rgba(255,255,255,.14) 50%, transparent 50%) 0 0 / 100% 460px repeat-y,
+    repeating-linear-gradient(90deg, rgba(160,105,30,.13) 0 1px, transparent 1px 4px, rgba(255,255,255,.14) 4px 5px, transparent 5px 8px),
+    linear-gradient(90deg, rgba(255,255,255,.55) 0 1px, transparent 1px calc(100% - 2px), rgba(100,62,18,.4) calc(100% - 2px)),
+    linear-gradient(90deg, var(--w-hi), var(--w-mid) 55%, var(--w-lo));
+  /* Barn siding for the hero header: upright boards with battens over the joints. */
+  --siding:
+    radial-gradient(circle at calc(100% - 4px) 7px, var(--w-nail) 0 1px, #6f777d 1.3px 2px, transparent 2.4px) 0 0 / 40px 100% repeat-x,
+    radial-gradient(circle at calc(100% - 4px) 15px, var(--w-nail) 0 1px, #6f777d 1.3px 2px, transparent 2.4px) 0 0 / 40px 100% repeat-x,
+    linear-gradient(90deg, transparent calc(100% - 8px), rgba(255,255,255,.3) calc(100% - 8px) calc(100% - 1px), rgba(100,62,18,.55) calc(100% - 1px)) 0 0 / 40px 100% repeat-x,
+    repeating-linear-gradient(90deg, rgba(160,105,30,.14) 0 1px, transparent 1px 4px, rgba(255,255,255,.12) 4px 5px, transparent 5px 9px),
+    linear-gradient(180deg, var(--w-hi), var(--w-mid));
+  --conc-a: #cbc8c1; --conc-b: #aeaaa3;
+  --display: "Bevan", "Rockwell", Georgia, serif;
+  --slab: "Zilla Slab", "Rockwell", Georgia, serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --grain-op: .09;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #14110f; --sheet: #1e1916; --ink: #efe4d8; --muted: #a8978a; --line: #362d26;
+  --ring: #f08a4b; --ring-soft: #4a2a18; --ember: #e9923f; --ember-soft: #3b2a17;
+  --smoke: #aebcc3; --smoke-soft: #2a3236; --grain-op: .14; --conc-a: #96928b; --conc-b: #7b7771; color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --paper: #14110f; --sheet: #1e1916; --ink: #efe4d8; --muted: #a8978a; --line: #362d26;
+  --ring: #f08a4b; --ring-soft: #4a2a18; --ember: #e9923f; --ember-soft: #3b2a17;
+  --smoke: #aebcc3; --smoke-soft: #2a3236; --grain-op: .14; --conc-a: #96928b; --conc-b: #7b7771; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  position: relative; margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: max(16px, env(safe-area-inset-top, 0px)); padding-bottom: max(56px, env(safe-area-inset-bottom, 0px));
+}
+/* Grain and a faint drift of smoke over the whole page */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--grain-op);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 1.1 -.35'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+body::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 900px; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 260px at 20% 300px, color-mix(in srgb, var(--smoke) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 300px at 85% 620px, color-mix(in srgb, var(--glow) 9%, transparent), transparent 70%);
+}
+.wrap { position: relative; z-index: 1; }
+[hidden] { display: none !important; }
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--slab); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: .01em; }
+h1 { font-size: 2.5rem; text-transform: uppercase; line-height: 1; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+.eyebrow { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ember); font-weight: 700; }
+header { display: flex; flex-direction: column; gap: 8px; }
+header p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+/* Hero: a full-width grill photo that fades into the page. A barn header (upright siding, battens, trim board) runs across the top
+   and a concrete slab, like a barn floor, along the bottom. The photo itself is set by the script from COOK.hero. */
+html, body { overflow-x: clip; }
+.hero { position: relative; margin: 0 -16px; padding: 0 16px; }
+.fr { position: absolute; pointer-events: none; }
+.fr-top { left: 0; right: 0; top: 0; height: 22px; z-index: 4; background: var(--siding); }
+.fr-trim { left: 0; right: 0; top: 22px; height: 8px; z-index: 4; background: var(--wood-h); box-shadow: 0 5px 9px rgba(0,0,0,.4); }
+.fr-slab { left: 0; right: 0; bottom: 0; height: 18px; z-index: 4;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 2px), rgba(50,48,44,.32) calc(100% - 2px)) 0 0 / 150px 100% repeat-x,
+    radial-gradient(circle at 12% 30%, rgba(60,58,54,.4) 0 .8px, transparent 1.2px) 0 0 / 37px 11px,
+    radial-gradient(circle at 70% 65%, rgba(255,255,255,.4) 0 .8px, transparent 1.2px) 0 0 / 29px 13px,
+    radial-gradient(circle at 40% 80%, rgba(60,58,54,.3) 0 .6px, transparent 1px) 0 0 / 23px 9px,
+    linear-gradient(180deg, rgba(255,255,255,.55) 0 2px, transparent 2px calc(100% - 3px), rgba(0,0,0,.2) calc(100% - 3px)),
+    linear-gradient(180deg, var(--conc-a), var(--conc-b));
+  box-shadow: 0 -3px 8px rgba(0,0,0,.3); }
+.hero-img { position: absolute; left: 0; right: 0; top: 7px; height: 240px; z-index: 0;
+  background: center 40% / cover no-repeat var(--char);
+  filter: saturate(.8) contrast(1.06) brightness(.92);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 96%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 96%); }
+.hero-img::after { content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 75% 85% at 50% 38%, transparent 42%, rgba(12,8,6,.62) 100%),
+    linear-gradient(to top, color-mix(in srgb, var(--ring) 22%, transparent), transparent 45%); }
+.hero header { position: relative; z-index: 2; padding-top: 168px; padding-bottom: 42px; }
+.hero h1, .hero .eyebrow { text-shadow: 0 2px 14px var(--paper), 0 0 3px var(--paper); }
+.hero h1 { color: var(--ink); }
+.hero .eyebrow { color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.hero .eyebrow::before { content: ""; width: 26px; height: 7px; border-radius: 1px; background: var(--wood-h); box-shadow: 0 1px 3px rgba(70,42,8,.45); }
+header p { text-shadow: 0 0 10px var(--paper); }
+
+/* Smoke: a small canvas of faint soft particles rising from the lid handle. Drawn by the script. */
+.smoke { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 150px; z-index: 1; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .smoke { display: none; } }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Settings */
+.settings { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 28px 16px 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: 14px; }
+.row .full { grid-column: 1 / -1; }
+.seg button { white-space: nowrap; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label, .field .lbl { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+input[type="number"], select {
+  font: 600 1.05rem var(--mono); color: var(--ink); background-color: var(--paper); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 10px; width: 100%; min-width: 0; max-width: 100%;
+}
+.timepick { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.timepick select { flex: 1 1 0; width: auto; padding-inline: 8px; }
+.timepick .colon { font: 700 1.1rem var(--mono); color: var(--muted); }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.seg { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg button { flex: 1; font: 600 .9rem var(--body); color: var(--muted); background: transparent; border: 0; border-radius: 8px; padding: 8px 6px; cursor: pointer; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.unit { position: relative; }
+.unit input { padding-right: 40px; }
+.unit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font: 500 .85rem var(--mono); pointer-events: none; }
+.sharebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.share { font: 600 .88rem var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--w-mid); border-radius: 10px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+.share:hover { border-color: var(--ring); }
+.sharemsg { font-size: .8rem; color: var(--muted); }
+.sharebox { flex: 1 1 100%; min-width: 0; font: 500 .78rem var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.hint { font-size: .82rem; color: var(--muted); margin: 0; }
+.hint.warn { color: var(--ring); font-weight: 600; }
+
+/* Summary */
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.summary div { background: var(--sheet); padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.summary div:nth-child(-n+4) { padding-top: 20px; }
+.summary .k { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.summary .v { font: 700 1.25rem var(--mono); font-variant-numeric: tabular-nums; }
+.summary .d { font-size: .72rem; color: var(--muted); }
+.summary .eat .v { color: var(--ring); }
+@media (max-width: 460px) { .summary { grid-template-columns: repeat(2, 1fr); } .summary div:nth-child(n+3) { padding-top: 12px; } }
+
+/* Sections */
+section { display: flex; flex-direction: column; gap: 14px; }
+.grid { display: grid; gap: 12px; }
+.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 3px; }
+.why { font-size: .86rem; color: var(--muted); margin: 0; }
+.why b { color: var(--ink); font-weight: 600; }
+
+/* Check before the day */
+.check { background: var(--ember-soft); border: 1px solid var(--w-mid); border-radius: 14px; padding: 28px 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+.check .eyebrow { color: var(--ink); opacity: .75; }
+
+/* Timeline */
+.timeline { list-style: none; margin: 0 0 0 -4px; padding: 0; display: flex; flex-direction: column; }
+.ev { display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; }
+.ev .when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.ev .clock { font: 700 1.1rem var(--mono); font-variant-numeric: tabular-nums; }
+.ev .elapsed { font: 500 .72rem var(--mono); color: var(--muted); }
+.ev .day { font-size: .66rem; color: var(--ring); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.ev .rail { position: relative; display: flex; justify-content: center; }
+.ev .rail::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 4px); width: 8px; background: var(--wood-v); box-shadow: 1px 0 3px rgba(70,42,8,.35); }
+.ev:first-child .rail::before { top: 12px; border-radius: 3px 3px 0 0; }
+.ev:last-child .rail::before { bottom: auto; height: 14px; }
+/* A freshly sawn log end: growth rings around a pale core that carries the emoji. */
+.dot { position: relative; margin-top: 0; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #b5843a; display: grid; place-items: center; font-size: 16px; line-height: 1;
+  background:
+    radial-gradient(circle at 50% 50%, #f8e7bd 0 8.5px, transparent 9.5px),
+    repeating-radial-gradient(circle at 46% 54%, rgba(160,105,30,.5) 0 1px, transparent 1px 3.4px),
+    radial-gradient(circle at 40% 35%, #f5dba0, #e2b868);
+  box-shadow: 0 2px 4px rgba(70,42,8,.45), inset 0 0 0 1px rgba(255,255,255,.35); }
+.ev.watch .dot { border-style: dashed; border-color: #cfa768; box-shadow: 0 1px 3px rgba(70,42,8,.35); }
+.ev .body { padding-bottom: 22px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.ev .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 4px 9px; font-size: .82rem; font-weight: 500; }
+.chip b { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.chip.grill { background: var(--ember-soft); color: var(--ink); }
+.chip.probe { background: var(--ring-soft); color: var(--ink); }
+.chip.nochange { background: var(--smoke-soft); color: var(--ink); }
+.chip .ic { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #b5843a; background: radial-gradient(circle at 40% 35%, #f5dba0, #e2b868); display: inline-block; box-shadow: 0 1px 2px rgba(70,42,8,.4); }
+.legend i.w { border-style: dashed; border-color: #cfa768; box-shadow: none; }
+
+/* Examples */
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.ex { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ex h3 { font-size: 1.02rem; }
+.ex .big { font: 700 1.05rem var(--mono); font-variant-numeric: tabular-nums; }
+.ex .big em { font-style: normal; color: var(--ring); }
+.ex dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: .84rem; }
+.ex dt { color: var(--muted); }
+.ex dd { margin: 0; font: 600 .84rem var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.ex p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+.rule { background: var(--char); color: #efe4d8; border: 1px solid var(--w-mid); border-radius: 10px; padding: 28px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
+.rule p { margin: 0; }
+.rule .eyebrow { color: var(--glow); }
+
+/* Wood accents. Every panel is fixed to a straight wooden edge on the left and rounded on the right:
+   a plank across the top of the big boxes, a post down the left of every card, example and probe target. */
+.settings, .summary, .check, .rule, .card, .ex, .tgt { position: relative; border-radius: 0 14px 14px 0; }
+.settings::before, .summary::before, .check::before, .rule::before {
+  content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 12px; z-index: 2; pointer-events: none;
+  background: var(--wood-h); border-radius: 0 13px 2px 2px; box-shadow: 0 3px 5px rgba(70,42,8,.3); }
+.card, .ex, .tgt { padding-left: 30px; }
+.card::before, .ex::before, .tgt::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 13px; pointer-events: none;
+  background: var(--wood-v); border-radius: 0; box-shadow: 3px 0 5px rgba(70,42,8,.28); }
+h2::after { content: ""; display: block; width: max(50%, 190px); height: 9px; margin-top: 8px; border-radius: 1px; background: var(--wood-h); box-shadow: 0 2px 3px rgba(70,42,8,.3); }
+/* Probe placement diagram (inline SVG, colours from the page tokens so it follows light and dark). */
+.pdcard { padding: 10px 8px 10px 24px; }
+.pdiag { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 auto; }
+.slot { display: contents; }
+/* One legend line per probe: number, probe type, label. */
+.plegend { list-style: none; margin: 4px auto 0; padding: 0; width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
+.plegend li { display: flex; align-items: baseline; gap: 8px; font-size: .9rem; line-height: 1.3; }
+.plegend .pn { flex: none; align-self: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ring); color: var(--paper); font: 700 .8rem/22px var(--body); text-align: center; }
+.plegend b { flex: none; font-weight: 600; }
+.plegend li > span:last-child { color: var(--muted); min-width: 0; }
+/* Probe targets: one panel per target, the temperature on top and its note right below. */
+.temps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.tgt { background: var(--sheet); border: 1px solid var(--line); padding-top: 12px; padding-bottom: 12px; padding-right: 16px; min-width: 0; }
+.tgt .t, .tgt .n { display: block; }
+.tgt .t { font: 700 1.3rem/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.tgt .n { margin-top: 4px; font-size: .86rem; color: var(--muted); }
+.trouble .card h3 { font-size: 1.02rem; }
