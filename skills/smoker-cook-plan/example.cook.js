@@ -8,8 +8,8 @@ window.COOK = {
   title: "Pork leg plan",                       // h1 on the page
   pageTitle: "Searwood pork leg plan",          // browser tab title
   eyebrow: "Weber Searwood XL 600",             // small line above the h1
-  meat: "Pork leg",                             // shown as "Pork leg · 8 kg" in the settings box
-  weightKg: 8,                                  // the rounded weight Ian gives; drives perKg stages and {kg}
+  meat: "Pork leg",                             // shown as "Pork leg · 7.5 kg" in the settings box
+  weightKg: 7.5,                                // the weight Ian gives; drives perKg stages and {kg}
   search: "Phone-friendly cook plan for a skin-on rolled pork leg on a pellet grill rotisserie. Choose the grill start time or the serve time, and a timeline with clock times, grill settings and centre temperatures updates. The centre must reach 70°C and hold for 2 minutes. Includes skin prep, spit setup, probe placement, example schedules and troubleshooting.",
   intro: "Boneless pork leg on the spit, skin on.<br>Set the serve time or the grill start.<br>The <b>centre temperature</b> decides the crisp and the pull.",
   hero: "hero.jpg",                             // image next to index.html, or "" for none

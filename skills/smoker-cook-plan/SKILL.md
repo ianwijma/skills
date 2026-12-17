@@ -11,7 +11,7 @@ Files next to this SKILL.md: `engine/` (shell, css, js, hero.jpg; never cook con
 Repo: `/home/ian/personal-assistant` (call it the repo).
 
 ## 1. Intake
-- Ian gives the meat and the weight (round the label weight, e.g. 7.535 kg to 8). Both go into `cook.js` (`meat`, `weightKg`). Ask only if missing.
+- Ian gives the meat and the weight (use the weight he states, e.g. 7.5 kg; do not round it up). Both go into `cook.js` (`meat`, `weightKg`). Ask only if missing.
 - Stationary cook: also ask probes. 4 MEATER (recommended) / 2 Searwood / both (6).
 - Rotisserie: always MEATER. Wired probes tangle.
 - Pick defaults for everything else. No more questions.
