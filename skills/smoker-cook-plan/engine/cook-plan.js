@@ -3,7 +3,6 @@
   var C = window.COOK || {};
   var $ = function (id) { return document.getElementById(id); };
   var pad2 = function (n) { return String(n).padStart(2, "0"); };
-  var kg = function (w) { return (Math.round(w * 10) / 10).toString(); };
   var r5 = function (m) { return Math.round(m / 5) * 5; };
 
   // ---------- Page shell: the whole body is built from COOK ----------
@@ -11,7 +10,7 @@
   var meta = document.querySelector('meta[name="claude:search"]');
   if (meta && C.search) meta.setAttribute("content", C.search);
 
-  // fx fills the tokens ({kg}, {dur:id}, ...) in every text. the text blocks are rebuilt on each render.
+  // fx fills the tokens ({dur:id}, {until:id}) in every text. the text blocks are rebuilt on each render.
   var fx = function (s) { return s; };
   var lis = function (lines) { return (lines || []).map(function (l) { return "<li>" + fx(l) + "</li>"; }).join(""); };
   var cards = function (list) {
@@ -23,7 +22,6 @@
     if (!sec) return "";
     return "<section" + (cls ? ' class="' + cls + '"' : "") + '><div><span class="eyebrow">' + fx(sec.eyebrow || "") + "</span><h2>" + fx(sec.title) + '</h2></div><div class="grid">' + cards(sec.cards) + "</div></section>";
   };
-  var W = parseFloat(C.weightKg) || 5;   // fixed in cook.js, with C.meat shown as static text
   var D = C.defaults || {};
   var DEF = { planFrom: D.planFrom || "eat", grillOnTime: D.grillOnTime || "06:00", eatTime: D.eatTime || "16:30" };
   var PT = C.probeTargets;
@@ -38,7 +36,7 @@
       (C.hero ? '<div class="hero-img" id="heroImg" role="img" aria-label="' + (C.heroAlt || "") + '"></div>' : "") +
       '<canvas class="smoke" id="smoke" aria-hidden="true"></canvas>' +
       '<i class="fr fr-top" aria-hidden="true"></i><i class="fr fr-trim" aria-hidden="true"></i><i class="fr fr-slab" aria-hidden="true"></i>' +
-      '<header><span class="eyebrow">' + (C.eyebrow || "") + "</span><h1>" + C.title + '</h1><p id="intro"></p></header>' +
+      '<header><span class="eyebrow">' + (C.eyebrow || "") + "</span><h1>" + C.title + "</h1>" + (C.meat ? '<span class="meat">' + C.meat + "</span>" : "") + '<p id="intro"></p></header>' +
     "</div>" +
     '<div class="settings" id="settings"><div class="row">' +
       '<div class="field full"><span class="lbl">Plan by</span><div class="seg" role="group" aria-label="Plan by">' +
@@ -46,7 +44,6 @@
         '<button type="button" id="modeEat" data-mode="eat" aria-pressed="true">Serve time</button></div></div>' +
       '<div class="field"><span class="lbl" id="clockLabel">Turn on grill at</span><div class="timepick" role="group" aria-labelledby="clockLabel">' +
         '<select id="clockHour" aria-label="Hour, 24-hour clock"></select><span class="colon" aria-hidden="true">:</span><select id="clockMin" aria-label="Minute"></select></div></div>' +
-      (C.meat ? '<div class="field"><span class="lbl">Cooking</span><div class="static">' + C.meat + " · " + kg(W) + " kg</div></div>" : "") +
     '</div><p class="hint" id="hint"></p>' +
     '<div class="sharebar"><button type="button" class="share" id="share">🔗 Copy share link</button><span class="sharemsg" id="shareMsg" role="status"></span>' +
       '<input type="text" class="sharebox" id="shareBox" readonly hidden aria-label="Share link"></div></div>' +
@@ -118,14 +115,13 @@
   }
 
   // ---------- Time model: minutes from grill-on ----------
-  // Each stage is at: N (fixed), or after: <stage id> plus add (min) + perKg (min per kg), the added part capped by max.
+  // Each stage is at: N (fixed), or after: <stage id> plus add (minutes).
   var stages = C.stages || [];
-  function plan(W) {
+  function plan() {
     var at = {}, dur = {};
     stages.forEach(function (s) {
       if (s.at != null) { at[s.id] = s.at; dur[s.id] = 0; return; }
-      var d = (s.add || 0) + (s.perKg || 0) * W;
-      if (s.max != null) d = Math.min(s.max, d);
+      var d = s.add || 0;
       dur[s.id] = d; at[s.id] = (at[s.after] || 0) + d;
     });
     var serve = stages.filter(function (s) { return s.serve; })[0] || stages[stages.length - 1];
@@ -141,10 +137,9 @@
   function fmtDur(m) { m = Math.round(m); var h = Math.floor(m / 60), mm = m % 60; return h ? (mm ? h + " h " + mm + " min" : h + " h") : mm + " min"; }
   function dayLabel(d) { return d === 0 ? "" : d === -1 ? "Day before" : d === 1 ? "Next day" : (d > 0 ? "+" : "") + d + " days"; }
   function parseClock(v, fallback) { var p = (v || fallback).split(":").map(Number); return p[0] * 60 + p[1]; }
-  // Tokens in every COOK text: {kg} = the weight, {dur:id} = that stage's own length, {until:id} = time from grill-on to that stage.
-  function fill(str, P, W) {
-    return String(str).replace(/\{(dur|until|kg)(?::(\w+))?\}/g, function (all, k, arg) {
-      if (k === "kg") return kg(W);
+  // Tokens in every COOK text: {dur:id} = that stage's own length, {until:id} = time from grill-on to that stage.
+  function fill(str, P) {
+    return String(str).replace(/\{(dur|until)(?::(\w+))?\}/g, function (all, k, arg) {
       if (!(arg in P.at)) return all;
       return k === "dur" ? fmtDur(P.dur[arg]) : fmtDur(r5(P.at[arg]));
     });
@@ -249,10 +244,10 @@
     $("modeEat").setAttribute("aria-pressed", state.mode === "eat");
     $("clockLabel").textContent = state.mode === "start" ? "Turn on grill at" : "Serve at";
 
-    var P = plan(W);
+    var P = plan();
     var clockMin = parseClock(getTime(), state.mode === "eat" ? DEF.eatTime : DEF.grillOnTime);
     var startMin = state.mode === "start" ? clockMin : clockMin - r5(P.eat);
-    fx = function (s) { return fill(s, P, W); };
+    fx = function (s) { return fill(s, P); };
 
     // Every text block is rebuilt with its tokens filled.
     $("intro").innerHTML = fx(C.intro || "");
@@ -282,8 +277,8 @@
         '<div class="body"><div class="when"><span class="clock">' + c.t + '</span><span class="elapsed">' + (hh === 0 ? "at start" : "+" + fmtDur(hh)) + "</span>" + (c.day ? '<span class="day">' + dayLabel(c.day) + "</span>" : "") + "</div>" +
         '<div class="title"><h3>' + fx(s.name) + "</h3></div>" +
         (chips.length ? '<div class="chips">' + chips.join("") + "</div>" : "") +
-        (s.actions ? "<ul>" + s.actions.map(function (l) { return "<li>" + fill(l, P, W) + "</li>"; }).join("") + "</ul>" : "") +
-        (s.why ? '<p class="why"><b>Why:</b> ' + fill(s.why, P, W) + "</p>" : "") +
+        (s.actions ? "<ul>" + s.actions.map(function (l) { return "<li>" + fill(l, P) + "</li>"; }).join("") + "</ul>" : "") +
+        (s.why ? '<p class="why"><b>Why:</b> ' + fill(s.why, P) + "</p>" : "") +
         "</div></li>";
     }).join("");
 
@@ -294,16 +289,16 @@
 
     // Examples: from the same time model. startAt = grill-on time, eatAt = serve time.
     $("examples").innerHTML = (C.examples || []).map(function (x) {
-      var w = W, Px = P, s0, big;
+      var Px = P, s0, big;
       if (x.startAt) { s0 = parseClock(x.startAt); big = "Start the grill at <em>" + x.startAt + "</em>"; }
       else { s0 = parseClock(x.eatAt) - r5(Px.eat); big = "Serve at " + x.eatAt + ". Start the grill at <em>" + fmtClock(s0).t + "</em>"; }
       var rows = [];
       (x.show || []).forEach(function (id) {
         var st = stages.filter(function (q) { return q.id === id; })[0], c = fmtClock(s0 + r5(Px.at[id]));
-        rows.push([fill(st.row || st.name, Px, w),c.t + (c.day ? " (" + dayLabel(c.day).toLowerCase() + ")" : "")]);
+        rows.push([fill(st.row || st.name, Px), c.t + (c.day ? " (" + dayLabel(c.day).toLowerCase() + ")" : "")]);
       });
-      return '<div class="ex"><h3>' + fill(x.title, Px, w) + '</h3><div class="big">' + big + "</div><dl>" +
-        rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" + (x.note ? "<p>" + fill(x.note, Px, w) + "</p>" : "") + "</div>";
+      return '<div class="ex"><h3>' + fill(x.title, Px) + '</h3><div class="big">' + big + "</div><dl>" +
+        rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" + (x.note ? "<p>" + fill(x.note, Px) + "</p>" : "") + "</div>";
     }).join("");
 
     save();

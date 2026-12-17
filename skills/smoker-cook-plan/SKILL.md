@@ -6,12 +6,13 @@ description: Build a phone-friendly cook-plan page for Ian's Weber Searwood XL 6
 # Smoker cook plan page
 
 One published page: a timeline of change points.
-Inputs on the page: grill-on time or eat time only. Meat and weight are fixed in `cook.js`.
+Inputs on the page: grill-on time or eat time only. The page does no weight maths: meat and weight are plain text in the header (`meat: "Pork leg · 7.5 kg"`), and you work out every stage's minutes from the weight when you write `cook.js`.
 Files next to this SKILL.md: `engine/` (shell, css, js, hero.jpg; never cook content) and `example.cook.js` (every field).
 Repo: `/home/ian/personal-assistant` (call it the repo).
 
 ## 1. Intake
-- Ian gives the meat and the weight (use the weight he states, e.g. 7.5 kg; do not round it up). Both go into `cook.js` (`meat`, `weightKg`). Ask only if missing.
+- Ian gives the meat and the weight (use the weight he states, e.g. 7.5 kg; do not round it up). Both go into `cook.js` as the `meat` text. Ask only if missing.
+- Rules of thumb per kg (scale to Ian's weight, write fixed minutes): pork leg roll ~14 min/kg to 60°C, ~22 min/kg to pull; rest = min(45, 30 + 2 × kg).
 - Stationary cook: also ask probes. 4 MEATER (recommended) / 2 Searwood / both (6).
 - Rotisserie: always MEATER. Wired probes tangle.
 - Pick defaults for everything else. No more questions.
@@ -23,7 +24,7 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 
 ## 3. Research
 - Write `/home/ian/personal-assistant/research/YYYY-MM-DD-<cook>-searwood.md`.
-- Content: stages, time model per kg, probe temps, food safety, sources.
+- Content: stages, minutes per kg, probe temps, food safety, sources.
 
 ## 4. Build the page
 - Folder: `/home/ian/personal-assistant/data/<cook>-plan/<YYYY-MM>/`.
@@ -46,7 +47,7 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 - Main grate for the whole cook.
 - Emoji on every timeline step and section.
 - Short sentences, active voice, digits.
-- Settings at top: plan from grill-on or eat time only. Meat and weight show as static text.
+- Settings at top: plan from grill-on or eat time only. Meat and weight show as plain text in the hero header, not in the settings box.
   - URL params, full names: `planFrom`, `grillOnTime`, `eatTime`. Also saved in `pa.data`.
   - "Copy share link" button.
 - Design is fixed (warm barn/wood, smoke hero). Do not redesign.
@@ -73,10 +74,10 @@ Each covers: facts and food safety, °C/°F maths, contradictions, the text rule
 
 ## cook.js reference
 Full example: `example.cook.js` next to this file.
-- `meat`, `weightKg` (fixed), `hint`, `defaults`, `stages`, `examples` (pure times), `prep`, `setup`, `tips`, `rule`.
-- Stage: `id`, `name`, `emoji`, then `at` or `after` + `add` / `perKg` / `max` (minutes). Never clock times.
+- `meat` (text with weight), `hint`, `defaults`, `stages`, `examples` (pure times), `prep`, `setup`, `tips`, `rule`.
+- Stage: `id`, `name`, `emoji`, then `at` or `after` + `add` (fixed minutes). Never clock times.
   - Flags: `grill`, `probe`, `same`, `watch`, `serve: true`.
-- Tokens, in any text field: `{kg}` weight, `{dur:id}` stage length (e.g. `{dur:serve}`), `{until:id}` time from grill-on.
+- Tokens, in any text field: `{dur:id}` stage length (e.g. `{dur:serve}`), `{until:id}` time from grill-on.
 - Probes: `probes: { shape, onSpit?, hint, points }`, 1–6 points.
   - Shapes: `roll`, `slab`, `bird`, `pieces`.
   - Point: `{ type: "meater"|"searwood", label, at: 0..1, angle }`. Max 4 meater, 2 searwood.

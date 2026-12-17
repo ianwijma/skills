@@ -1,15 +1,14 @@
 /* Cook content for one cook plan page. Plain object, no code: the engine (cook-plan.js) does all the work.
-   Text fields accept simple HTML (<b>, <br>, <em>). Meat and weight are fixed here (shown as static text, no input on the page);
-   perKg stages use weightKg. The page only asks for the grill-on or serve time.
-   Tokens work in EVERY text field: {kg} = weight, {dur:id} = length of that stage (e.g. {dur:serve}), {until:id} = time from grill-on to that stage.
-   Never type the weight or a stage length as a literal in text.
+   Text fields accept simple HTML (<b>, <br>, <em>). Meat and weight are plain text (meat, shown in the header); the page does no weight maths.
+   Stage lengths are fixed minutes (add), worked out from the weight when this file is written (7.5 kg here). The page only asks for the grill-on or serve time.
+   Tokens work in EVERY text field: {dur:id} = length of that stage (e.g. {dur:serve}), {until:id} = time from grill-on to that stage.
+   Never type a stage length as a literal in text.
    This is the pork leg example. Copy it to data/<cook>-plan/<YYYY-MM>/cook.js and replace every value. */
 window.COOK = {
   title: "Pork leg plan",                       // h1 on the page
   pageTitle: "Searwood pork leg plan",          // browser tab title
   eyebrow: "Weber Searwood XL 600",             // small line above the h1
-  meat: "Pork leg",                             // shown as "Pork leg · 7.5 kg" in the settings box
-  weightKg: 7.5,                                // the weight Ian gives; drives perKg stages and {kg}
+  meat: "Pork leg · 7.5 kg",                    // plain text under the h1 in the header
   search: "Phone-friendly cook plan for a skin-on rolled pork leg on a pellet grill rotisserie. Choose the grill start time or the serve time, and a timeline with clock times, grill settings and centre temperatures updates. The centre must reach 70°C and hold for 2 minutes. Includes skin prep, spit setup, probe placement, example schedules and troubleshooting.",
   intro: "Boneless pork leg on the spit, skin on.<br>Set the serve time or the grill start.<br>The <b>centre temperature</b> decides the crisp and the pull.",
   hero: "hero.jpg",                             // image next to index.html, or "" for none
@@ -18,7 +17,7 @@ window.COOK = {
 
   // Start values. planFrom: "eat" (plan back from the serve time) or "grillOn".
   defaults: { planFrom: "eat", grillOnTime: "06:00", eatTime: "16:30" },
-  hint: "Estimates for a {kg} kg roll. Serve time includes {dur:serve} for delays.",
+  hint: "Estimates for a 7.5 kg roll. Serve time includes {dur:serve} for delays.",
 
   // Optional box under the summary. Only what is not obvious.
   check: { eyebrow: "Before the day", title: "📏 Dry-fit", lines: [
@@ -58,7 +57,7 @@ window.COOK = {
 
   timelineHint: "<b>Stop the motor</b> before you touch the spit.",
 
-  // Time model, minutes from grill-on. A stage is at: N, or after: <id> + add (min) + perKg (min per kg), the added part capped by max.
+  // Time model, minutes from grill-on. A stage is at: N, or after: <id> + add (minutes).
   // Order of the list does not matter for display (sorted by time), but "after" must name an earlier entry.
   // Fields: id, name, emoji (one per step), grill (setting chip), probe (centre-temp chip), same (true: "Same setting" chip),
   // watch (true: dashed dot, look only), actions (one line each), why (only if it changes what Ian does),
@@ -71,9 +70,9 @@ window.COOK = {
     { id: "smoke", after: "on", add: 60, name: "Turn up to 175°C", emoji: "🔥", grill: "175°C / 350°F",
       actions: ["Turn SmokeBoost off. Set 175°C / 350°F."],
       why: "the centre must pass 60°C within about 4 h. Below that, bacteria make toxins." },
-    { id: "early", after: "smoke", perKg: 14, name: "Watch for 60°C", emoji: "🌡️", watch: true, same: true,
+    { id: "early", after: "smoke", add: 105, name: "Watch for 60°C", emoji: "🌡️", watch: true, same: true,
       actions: ["An even roll can reach 60°C early. Done early? Rest it under loose foil."] },
-    { id: "crisp", after: "smoke", perKg: 22, name: "Crisp the skin", emoji: "✨", tile: "Crisp skin", row: "Crisp the skin",
+    { id: "crisp", after: "smoke", add: 165, name: "Crisp the skin", emoji: "✨", tile: "Crisp skin", row: "Crisp the skin",
       grill: "Set 260°C / 500°F", probe: "60°C / 140°F",
       actions: ["At 60°C on the lower centre probe: stop the motor, wear gloves. Brush thin oil and a little salt on the skin. Foil the cut ends.", "Start the motor. Set 260°C / 500°F.", "After 20 min check the skin for burning."],
       why: "hot air crisps the skin." },
@@ -81,7 +80,7 @@ window.COOK = {
       grill: "Off", probe: "70°C / 158°F, held for 2 minutes",
       actions: ["Lowest centre probe holds 70°C / 158°F for 2 min. Then take the pork off.", "Rest it <b>{dur:rest}</b> under loose foil. No towels: they soften the crackling."],
       why: "rolled pork: cook it like mince." },
-    { id: "rest", after: "pull", add: 30, perKg: 2, max: 45, name: "Rest ends", emoji: "⏳", watch: true, same: true, row: "Rest ends",
+    { id: "rest", after: "pull", add: 45, name: "Rest ends", emoji: "⏳", watch: true, same: true, row: "Rest ends",
       actions: ["Slice. Keep the crackling apart so it stays crisp."] },
     { id: "serve", after: "rest", add: 30, name: "Serve", emoji: "🍽️", tile: "Serve", row: "Serve", serve: true }
   ],
