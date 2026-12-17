@@ -141,9 +141,7 @@ input:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outl
 .seg { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
 .seg button { flex: 1; font: 600 .9rem var(--body); color: var(--muted); background: transparent; border: 0; border-radius: 8px; padding: 8px 6px; cursor: pointer; min-height: 40px; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.unit { position: relative; }
-.unit input { padding-right: 40px; }
-.unit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font: 500 .85rem var(--mono); pointer-events: none; }
+.static { font: 600 .9rem var(--mono); padding: 12px 0; }
 .sharebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .share { font: 600 .88rem var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--w-mid); border-radius: 10px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
 .share:hover { border-color: var(--ring); }

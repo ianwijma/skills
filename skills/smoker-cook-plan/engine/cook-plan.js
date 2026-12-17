@@ -11,7 +11,7 @@
   var meta = document.querySelector('meta[name="claude:search"]');
   if (meta && C.search) meta.setAttribute("content", C.search);
 
-  // fx fills the tokens ({kg}, {dur:id}, ...) in every text. render() sets it for the current weight; the text blocks are rebuilt on each render.
+  // fx fills the tokens ({kg}, {dur:id}, ...) in every text. the text blocks are rebuilt on each render.
   var fx = function (s) { return s; };
   var lis = function (lines) { return (lines || []).map(function (l) { return "<li>" + fx(l) + "</li>"; }).join(""); };
   var cards = function (list) {
@@ -23,9 +23,9 @@
     if (!sec) return "";
     return "<section" + (cls ? ' class="' + cls + '"' : "") + '><div><span class="eyebrow">' + fx(sec.eyebrow || "") + "</span><h2>" + fx(sec.title) + '</h2></div><div class="grid">' + cards(sec.cards) + "</div></section>";
   };
-  var Wc = C.weight || { label: "Weight", min: 1, max: 20, step: 0.1 };
+  var W = parseFloat(C.weightKg) || 5;   // fixed in cook.js, with C.meat shown as static text
   var D = C.defaults || {};
-  var DEF = { planFrom: D.planFrom || "eat", grillOnTime: D.grillOnTime || "06:00", eatTime: D.eatTime || "16:30", weightKg: String(C.weightKg || D.weightKg || D.roastWeightKg || 5) };
+  var DEF = { planFrom: D.planFrom || "eat", grillOnTime: D.grillOnTime || "06:00", eatTime: D.eatTime || "16:30" };
   var PT = C.probeTargets;
   // The probe section always renders. Without COOK.probes: 1 MEATER in the centre of a slab.
   var PR = C.probes || { eyebrow: "Before you start", shape: "slab", onSpit: false,
@@ -46,7 +46,7 @@
         '<button type="button" id="modeEat" data-mode="eat" aria-pressed="true">Serve time</button></div></div>' +
       '<div class="field"><span class="lbl" id="clockLabel">Turn on grill at</span><div class="timepick" role="group" aria-labelledby="clockLabel">' +
         '<select id="clockHour" aria-label="Hour, 24-hour clock"></select><span class="colon" aria-hidden="true">:</span><select id="clockMin" aria-label="Minute"></select></div></div>' +
-      '<div class="field"><label for="weight">' + Wc.label + '</label><div class="unit"><input type="number" id="weight" min="' + Wc.min + '" max="' + Wc.max + '" step="' + Wc.step + '" value="' + DEF.weightKg + '" inputmode="decimal"><span>kg</span></div></div>' +
+      (C.meat ? '<div class="field"><span class="lbl">Cooking</span><div class="static">' + C.meat + " · " + kg(W) + " kg</div></div>" : "") +
     '</div><p class="hint" id="hint"></p>' +
     '<div class="sharebar"><button type="button" class="share" id="share">🔗 Copy share link</button><span class="sharemsg" id="shareMsg" role="status"></span>' +
       '<input type="text" class="sharebox" id="shareBox" readonly hidden aria-label="Share link"></div></div>' +
@@ -82,25 +82,22 @@
   // ---------- Settings: URL first, then pa.data, then the defaults. Query names are spelled out in full. ----------
   // The page runs in a sandbox where localStorage throws, so the saved copy lives in pa.data (key settings:last).
   var DATA_KEY = "settings:last", hasData = !!(window.pa && window.pa.data), dataReady = !hasData, saved = null, params = new URLSearchParams(location.search);
-  // old = the old name of a setting (roastWeightKg), still read from links and saved data made before the rename.
-  var pick = function (name, ok, old) {
-    var q = params.get(name); if (q === null && old) q = params.get(old);
-    if (q !== null && ok(q)) return q;
-    var v = saved && (saved[name] != null ? saved[name] : old && saved[old]); if (v != null && ok(String(v))) return String(v);
+  var pick = function (name, ok) {
+    var q = params.get(name); if (q !== null && ok(q)) return q;
+    var v = saved && saved[name]; if (v != null && ok(String(v))) return String(v);
     return DEF[name];
   };
   function applySettings() {
     state.mode = pick("planFrom", function (v) { return v === "grillOn" || v === "eat"; }) === "eat" ? "eat" : "start";
     state.grillOnTime = pick("grillOnTime", validTime);
     state.eatTime = pick("eatTime", validTime);
-    $("weight").value = pick("weightKg", function (v) { return isFinite(parseFloat(v)) && parseFloat(v) >= Wc.min && parseFloat(v) <= Wc.max; }, "roastWeightKg");
     setTime(state.mode === "eat" ? state.eatTime : state.grillOnTime);
   }
   applySettings();
 
   // Share link: the page sits in a frame, so the link is built from the normal page address (COOK.shareBase); query params reach the page there.
   function currentVals() {
-    return { planFrom: state.mode === "eat" ? "eat" : "grillOn", grillOnTime: state.grillOnTime, eatTime: state.eatTime, weightKg: String($("weight").value || DEF.weightKg) };
+    return { planFrom: state.mode === "eat" ? "eat" : "grillOn", grillOnTime: state.grillOnTime, eatTime: state.eatTime };
   }
   var qsOf = function (vals) { var qs = new URLSearchParams(); Object.keys(vals).forEach(function (k) { qs.set(k, vals[k]); }); return qs.toString().replace(/%3A/g, ":"); };
   function shareUrl() { return (C.shareBase || location.origin + location.pathname) + "?" + qsOf(currentVals()); }
@@ -144,13 +141,10 @@
   function fmtDur(m) { m = Math.round(m); var h = Math.floor(m / 60), mm = m % 60; return h ? (mm ? h + " h " + mm + " min" : h + " h") : mm + " min"; }
   function dayLabel(d) { return d === 0 ? "" : d === -1 ? "Day before" : d === 1 ? "Next day" : (d > 0 ? "+" : "") + d + " days"; }
   function parseClock(v, fallback) { var p = (v || fallback).split(":").map(Number); return p[0] * 60 + p[1]; }
-  // Tokens in every COOK text: {kg} = weight, {perkg:N unit} = N x weight (e.g. {perkg:10 g} -> 75 g),
-  // {dur:id} = that stage's own length, {until:id} = time from grill-on to that stage, {warnLow} / {warnHigh} = the weight warning limits.
+  // Tokens in every COOK text: {kg} = the weight, {dur:id} = that stage's own length, {until:id} = time from grill-on to that stage.
   function fill(str, P, W) {
-    return String(str).replace(/\{(dur|until|kg|perkg|warnLow|warnHigh)(?::([^}]+))?\}/g, function (all, k, arg) {
+    return String(str).replace(/\{(dur|until|kg)(?::(\w+))?\}/g, function (all, k, arg) {
       if (k === "kg") return kg(W);
-      if (k === "warnLow" || k === "warnHigh") return String(Wc[k] != null ? Wc[k] : "");
-      if (k === "perkg") { var m = /^\s*([\d.]+)\s*(.*)$/.exec(arg || ""); return m ? (function (v) { return v < 10 ? Math.round(v * 10) / 10 : Math.round(v); })(parseFloat(m[1]) * W) + (m[2] ? " " + m[2] : "") : all; }
       if (!(arg in P.at)) return all;
       return k === "dur" ? fmtDur(P.dur[arg]) : fmtDur(r5(P.at[arg]));
     });
@@ -255,14 +249,12 @@
     $("modeEat").setAttribute("aria-pressed", state.mode === "eat");
     $("clockLabel").textContent = state.mode === "start" ? "Turn on grill at" : "Serve at";
 
-    var wRaw = parseFloat($("weight").value);
-    var W = isFinite(wRaw) ? Math.min(Wc.max, Math.max(Wc.min, wRaw)) : parseFloat(DEF.weightKg);
     var P = plan(W);
     var clockMin = parseClock(getTime(), state.mode === "eat" ? DEF.eatTime : DEF.grillOnTime);
     var startMin = state.mode === "start" ? clockMin : clockMin - r5(P.eat);
     fx = function (s) { return fill(s, P, W); };
 
-    // Every text block is rebuilt for the current weight.
+    // Every text block is rebuilt with its tokens filled.
     $("intro").innerHTML = fx(C.intro || "");
     $("slot_check").innerHTML = C.check ? '<div class="check"><span class="eyebrow">' + fx(C.check.eyebrow || "") + "</span><h2>" + fx(C.check.title) + "</h2><ul>" + lis(C.check.lines) + "</ul></div>" : "";
     $("slot_prep").innerHTML = section(C.prep);
@@ -275,11 +267,7 @@
     if ($("tlHint")) $("tlHint").innerHTML = fx(C.timelineHint);
     if ($("exNote")) $("exNote").innerHTML = fx(C.examplesNote);
 
-    var H = C.hints || {}, hint = $("hint");
-    hint.className = "hint";
-    if (Wc.warnHigh && W > Wc.warnHigh) { hint.innerHTML = fx(H.high || ""); hint.className = "hint warn"; }
-    else if (Wc.warnLow && W < Wc.warnLow) { hint.innerHTML = fx(H.low || ""); }
-    else { hint.innerHTML = fx(H.ok || ""); }
+    $("hint").innerHTML = fx(C.hint || "");
 
     var ev = stages.map(function (s) {
       return { h: P.at[s.id], s: s };
@@ -304,12 +292,12 @@
       return '<div class="' + (s.serve ? "eat" : "") + '"><span class="k">' + s.emoji + " " + fx(s.tile) + '</span><span class="v">' + c.t + '</span><span class="d">' + (c.day ? dayLabel(c.day) : (hh === 0 ? "at start" : "+" + fmtDur(hh))) + "</span></div>";
     }).join("");
 
-    // Examples: from the same time model. startAt = grill-on time, eatAt = serve time. weightKg fixes the weight, else the current one.
+    // Examples: from the same time model. startAt = grill-on time, eatAt = serve time.
     $("examples").innerHTML = (C.examples || []).map(function (x) {
-      var w = x.weightKg || W, Px = plan(w), s0, big;
+      var w = W, Px = P, s0, big;
       if (x.startAt) { s0 = parseClock(x.startAt); big = "Start the grill at <em>" + x.startAt + "</em>"; }
       else { s0 = parseClock(x.eatAt) - r5(Px.eat); big = "Serve at " + x.eatAt + ". Start the grill at <em>" + fmtClock(s0).t + "</em>"; }
-      var rows = x.eatAt ? [["Weight", kg(w) + " kg"]] : [];
+      var rows = [];
       (x.show || []).forEach(function (id) {
         var st = stages.filter(function (q) { return q.id === id; })[0], c = fmtClock(s0 + r5(Px.at[id]));
         rows.push([fill(st.row || st.name, Px, w),c.t + (c.day ? " (" + dayLabel(c.day).toLowerCase() + ")" : "")]);
@@ -337,7 +325,7 @@
       navigator.clipboard.writeText(url).then(function () { box.hidden = true; msg.textContent = "Link copied."; }, fallback);
     } catch (e) { fallback(); }
   });
-  ["clockHour", "clockMin", "weight"].forEach(function (id) { $(id).addEventListener("input", render); });
+  ["clockHour", "clockMin"].forEach(function (id) { $(id).addEventListener("input", render); });
   render();
 
   // ---------- Smoke from the lid handle. Faint particles, 30 fps, paused when off screen or the tab is hidden, off for reduced motion. ----------

@@ -6,12 +6,12 @@ description: Build a phone-friendly cook-plan page for Ian's Weber Searwood XL 6
 # Smoker cook plan page
 
 One published page: a timeline of change points.
-Inputs: weight, plus grill-on time or eat time.
+Inputs on the page: grill-on time or eat time only. Meat and weight are fixed in `cook.js`.
 Files next to this SKILL.md: `engine/` (shell, css, js, hero.jpg; never cook content) and `example.cook.js` (every field).
 Repo: `/home/ian/personal-assistant` (call it the repo).
 
 ## 1. Intake
-- Ask Ian only: what we cook, and how heavy (AskUserQuestion, give options).
+- Ian gives the meat and the weight (round the label weight, e.g. 7.535 kg to 8). Both go into `cook.js` (`meat`, `weightKg`). Ask only if missing.
 - Stationary cook: also ask probes. 4 MEATER (recommended) / 2 Searwood / both (6).
 - Rotisserie: always MEATER. Wired probes tangle.
 - Pick defaults for everything else. No more questions.
@@ -46,8 +46,8 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 - Main grate for the whole cook.
 - Emoji on every timeline step and section.
 - Short sentences, active voice, digits.
-- Settings at top: plan from grill-on or eat time, plus weight.
-  - URL params, full names: `planFrom`, `grillOnTime`, `eatTime`, `weightKg`. Also saved in `pa.data`.
+- Settings at top: plan from grill-on or eat time only. Meat and weight show as static text.
+  - URL params, full names: `planFrom`, `grillOnTime`, `eatTime`. Also saved in `pa.data`.
   - "Copy share link" button.
 - Design is fixed (warm barn/wood, smoke hero). Do not redesign.
 
@@ -73,15 +73,10 @@ Each covers: facts and food safety, °C/°F maths, contradictions, the text rule
 
 ## cook.js reference
 Full example: `example.cook.js` next to this file.
-- Main input: `weightKg`. Also `weight` limits `{label,min,max,step,warnLow,warnHigh}`, `defaults`, `stages`, `examples`, `prep`, `setup`, `tips`, `rule`.
+- `meat`, `weightKg` (fixed), `hint`, `defaults`, `stages`, `examples` (pure times), `prep`, `setup`, `tips`, `rule`.
 - Stage: `id`, `name`, `emoji`, then `at` or `after` + `add` / `perKg` / `max` (minutes). Never clock times.
   - Flags: `grill`, `probe`, `same`, `watch`, `serve: true`.
-- Tokens, in any text field:
-  - `{kg}` weight
-  - `{perkg:N unit}` amount per kg, e.g. `{perkg:10 g}`
-  - `{dur:id}` stage length (e.g. `{dur:serve}`)
-  - `{until:id}` time from grill-on
-  - `{warnLow}` `{warnHigh}` weight limits
+- Tokens, in any text field: `{kg}` weight, `{dur:id}` stage length (e.g. `{dur:serve}`), `{until:id}` time from grill-on.
 - Probes: `probes: { shape, onSpit?, hint, points }`, 1–6 points.
   - Shapes: `roll`, `slab`, `bird`, `pieces`.
   - Point: `{ type: "meater"|"searwood", label, at: 0..1, angle }`. Max 4 meater, 2 searwood.

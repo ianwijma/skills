@@ -1,32 +1,24 @@
 /* Cook content for one cook plan page. Plain object, no code: the engine (cook-plan.js) does all the work.
-   Text fields accept simple HTML (<b>, <br>, <em>). The weight drives everything: times, summary, examples, hints, rest length and text.
-   Tokens work in EVERY text field (prep, setup, tips, hints, examples, probe hint, rule, stages) and follow the weight field on the page:
-     {kg}              the current weight, e.g. 7.5
-     {perkg:10 g}      N x the current weight, then the unit: 75 g at 7.5 kg (use for salt, rub, brine per kg)
-     {dur:id}          length of that stage, e.g. {dur:serve} = the delay buffer
-     {until:id}        time from grill-on to that stage
-     {warnLow} {warnHigh}   the weight warning limits from `weight`
-   Never type the weight, a stage length or a weight-based amount as a literal in text.
+   Text fields accept simple HTML (<b>, <br>, <em>). Meat and weight are fixed here (shown as static text, no input on the page);
+   perKg stages use weightKg. The page only asks for the grill-on or serve time.
+   Tokens work in EVERY text field: {kg} = weight, {dur:id} = length of that stage (e.g. {dur:serve}), {until:id} = time from grill-on to that stage.
+   Never type the weight or a stage length as a literal in text.
    This is the pork leg example. Copy it to data/<cook>-plan/<YYYY-MM>/cook.js and replace every value. */
 window.COOK = {
   title: "Pork leg plan",                       // h1 on the page
   pageTitle: "Searwood pork leg plan",          // browser tab title
   eyebrow: "Weber Searwood XL 600",             // small line above the h1
-  weightKg: 7.5,                                // default of the page weight field (URL ?weightKg=6 and the saved value win)
-  search: "Phone-friendly cook plan for a skin-on rolled pork leg on a pellet grill rotisserie. Choose the grill start time or the serve time and the weight, and a timeline with clock times, grill settings and centre temperatures updates. The centre must reach 70°C and hold for 2 minutes. Includes skin prep, spit setup, probe placement, example schedules and troubleshooting.",
-  intro: "Boneless pork leg on the spit, skin on.<br>Set a time and the weight.<br>The <b>centre temperature</b> decides the crisp and the pull.",
+  meat: "Pork leg",                             // shown as "Pork leg · 8 kg" in the settings box
+  weightKg: 8,                                  // the rounded weight Ian gives; drives perKg stages and {kg}
+  search: "Phone-friendly cook plan for a skin-on rolled pork leg on a pellet grill rotisserie. Choose the grill start time or the serve time, and a timeline with clock times, grill settings and centre temperatures updates. The centre must reach 70°C and hold for 2 minutes. Includes skin prep, spit setup, probe placement, example schedules and troubleshooting.",
+  intro: "Boneless pork leg on the spit, skin on.<br>Set the serve time or the grill start.<br>The <b>centre temperature</b> decides the crisp and the pull.",
   hero: "hero.jpg",                             // image next to index.html, or "" for none
   heroAlt: "Weber Searwood XL 600 pellet grill",
   shareBase: "https://artifact.wijma.cloud/page/uxno89fs",  // https://<server>/page/<slug>, set after the first publish
 
   // Start values. planFrom: "eat" (plan back from the serve time) or "grillOn".
   defaults: { planFrom: "eat", grillOnTime: "06:00", eatTime: "16:30" },
-  weight: { label: "Pork weight", min: 3, max: 9, step: 0.1, warnHigh: 8, warnLow: 5 },
-  hints: {
-    ok: "Estimates for a {kg} kg roll. Serve time includes {dur:serve} for delays.",
-    low: "Estimates are weakest under {warnLow} kg. Trust the probes.",
-    high: "Over {warnHigh} kg is outside this plan. Check your rotisserie's weight limit."
-  },
+  hint: "Estimates for a {kg} kg roll. Serve time includes {dur:serve} for delays.",
 
   // Optional box under the summary. Only what is not obvious.
   check: { eyebrow: "Before the day", title: "📏 Dry-fit", lines: [
@@ -94,10 +86,9 @@ window.COOK = {
     { id: "serve", after: "rest", add: 30, name: "Serve", emoji: "🍽️", tile: "Serve", row: "Serve", serve: true }
   ],
 
-  // Example cards. startAt = grill-on time, or eatAt = serve time. They use the current weight; weightKg on a card would fix it (avoid). show = stage ids.
+  // Example cards: pure times. startAt = grill-on time, or eatAt = serve time. show = stage ids.
   examples: [
-    { title: "🍖 Whole roll, {kg} kg", startAt: "06:00", show: ["crisp", "pull", "rest", "serve"], note: "About {until:rest} to the end of the rest." },
-    { title: "🕓 Serve at 16:00", eatAt: "16:00", show: ["crisp", "pull", "rest"] },
+    { title: "🕓 Serve at 16:00", eatAt: "16:00", show: ["crisp", "pull", "rest"], note: "About {until:rest} from grill-on to the end of the rest." },
     { title: "🕔 Serve at 17:00", eatAt: "17:00", show: ["crisp", "pull", "rest"] },
     { title: "🎄 Christmas lunch, Friday 25 December", eatAt: "13:00", show: ["crisp", "pull", "rest"] }
   ],
