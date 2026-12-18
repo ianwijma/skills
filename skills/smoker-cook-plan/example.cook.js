@@ -13,7 +13,7 @@ window.COOK = {
   intro: "Boneless pork leg on the spit, skin on.<br>Set the serve time or the grill start.<br>The <b>centre temperature</b> decides the crisp and the pull.",
   hero: "hero.jpg",                             // image next to index.html, or "" for none
   heroAlt: "Weber Searwood XL 600 pellet grill",
-  shareBase: "https://artifact.wijma.cloud/page/uxno89fs",  // https://<server>/page/<slug>, set after the first publish
+  shareBase: "",  // set after the first publish
 
   // Start values. planFrom: "eat" (plan back from the serve time) or "grillOn".
   defaults: { planFrom: "eat", grillOnTime: "06:00", eatTime: "16:30" },
