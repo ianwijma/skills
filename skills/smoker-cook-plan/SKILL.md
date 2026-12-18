@@ -6,13 +6,13 @@ description: Build a phone-friendly cook-plan page for Ian's Weber Searwood XL 6
 # Smoker cook plan page
 
 One published page: a timeline of change points.
-Inputs on the page: grill-on time or eat time only. The page does no weight maths: meat and weight are plain text in the header (`meat: "Pork leg · 7.5 kg"`), and you work out every stage's minutes from the weight when you write `cook.js`.
+Inputs on the page: grill-on time or eat time only. Neither the page nor `cook.js` does any maths. You decide every stage's length in minutes (e.g. smoke 60) and its target temp, and write them in as fixed numbers. Meat and weight are plain text in the header (`meat: "Pork leg · 7.5 kg"`).
 Files next to this SKILL.md: `engine/` (shell, css, js, hero.jpg; never cook content) and `example.cook.js` (every field).
 Repo: `/home/ian/personal-assistant` (call it the repo).
 
 ## 1. Intake
 - Ian gives the meat and the weight (use the weight he states, e.g. 7.5 kg; do not round it up). Both go into `cook.js` as the `meat` text. Ask only if missing.
-- Rules of thumb per kg (scale to Ian's weight, write fixed minutes): pork leg roll ~14 min/kg to 60°C, ~22 min/kg to pull; rest = min(45, 30 + 2 × kg).
+- Stage lengths: judge each one for this cut, weight, shape and grill temp from research and your knowledge. No fixed per-kg formula; cooks differ. Past cooks are a rough starting point only, always question them (e.g. pork leg roll at 175°C: ~14 min/kg to 60°C, ~22 min/kg to pull).
 - Stationary cook: also ask probes. 4 MEATER (recommended) / 2 Searwood / both (6).
 - Rotisserie: always MEATER. Wired probes tangle.
 - Pick defaults for everything else. No more questions.
@@ -24,7 +24,7 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 
 ## 3. Research
 - Write `/home/ian/personal-assistant/research/YYYY-MM-DD-<cook>-searwood.md`.
-- Content: stages, minutes per kg, probe temps, food safety, sources.
+- Content: stages with their minutes for this cook, probe temps, food safety, sources.
 
 ## 4. Build the page
 - Folder: `/home/ian/personal-assistant/data/<cook>-plan/<YYYY-MM>/`.

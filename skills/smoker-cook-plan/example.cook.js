@@ -1,6 +1,6 @@
 /* Cook content for one cook plan page. Plain object, no code: the engine (cook-plan.js) does all the work.
    Text fields accept simple HTML (<b>, <br>, <em>). Meat and weight are plain text (meat, shown in the header); the page does no weight maths.
-   Stage lengths are fixed minutes (add), worked out from the weight when this file is written (7.5 kg here). The page only asks for the grill-on or serve time.
+   Stage lengths are fixed minutes (add) that Claude decides for this cook. No maths here. The page only asks for the grill-on or serve time.
    Tokens work in EVERY text field: {dur:id} = length of that stage (e.g. {dur:serve}), {until:id} = time from grill-on to that stage.
    Never type a stage length as a literal in text.
    This is the pork leg example. Copy it to data/<cook>-plan/<YYYY-MM>/cook.js and replace every value. */
