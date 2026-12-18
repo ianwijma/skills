@@ -12,7 +12,7 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 
 ## 1. Intake
 - Ian gives the meat and the weight (use the weight he states, e.g. 7.5 kg; do not round it up). Both go into `cook.js` as the `meat` text. Ask only if missing.
-- Stage lengths: judge each one for this cut, weight, shape and grill temp from research and your knowledge. No fixed per-kg formula; cooks differ. Past cooks are a rough starting point only, always question them (e.g. pork leg roll at 175°C: ~14 min/kg to 60°C, ~22 min/kg to pull).
+- Stage lengths: judge each one for this cut, weight, shape and grill temp from your own knowledge or web research. No formula; cooks differ. The review step checks them.
 - Stationary cook: also ask probes. 4 MEATER (recommended) / 2 Searwood / both (6).
 - Rotisserie: always MEATER. Wired probes tangle.
 - Pick defaults for everything else. No more questions.
