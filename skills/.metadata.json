@@ -141,6 +141,20 @@
         "scripts/run.sh": "sha256:e434ebdb7d3ae0b37c00ddc36687bc975da9e766b8cb863f9aed9a624ebbdfa9"
       }
     },
+    "smoker-cook-plan": {
+      "source": "/home/ian/.config/skillshare/skills/smoker-cook-plan",
+      "type": "local",
+      "installed_at": "2026-12-18T01:22:26.089901028+11:00",
+      "file_hashes": {
+        "SKILL.md": "sha256:b6ff44d780677a789f9cf56648e90b9fda36ddc99430d49f2dd5361b5e3d9837",
+        "engine/cook-plan.css": "sha256:1a82a5bd21eabfad9714b3bea72991f881ec723dfbff11801669de2d28aaeb59",
+        "engine/cook-plan.js": "sha256:919a0f7f238310a66a4281888aee26cd84635a069b2d2b7d9b0c5d6d52a81a3e",
+        "engine/hero.jpg": "sha256:8a709c0552b5e93ee8659d84ad56f4fef4f3143bf4619c14bd27fe7be1fd1aef",
+        "engine/index.html": "sha256:cedc66fd02c804271cc945d56b652c39f3dbbed40d64f7e9e212437f27a69c55",
+        "example.cook.js": "sha256:57cf4403ce8d3bfb090bd992b4cbb10b790af545bb7b3d2deb1688f36ec267e7"
+      },
+      "layout": "directory"
+    },
     "sol-loop": {
       "source": "github.com/t3dotgg/tstack/skills/sol-loop",
       "type": "github-subdir",
@@ -165,6 +179,49 @@
       "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
       "file_hashes": {
         "SKILL.md": "sha256:9f00a7c67bf82603af2e80f56e9ce63f1516a1b4339365b79cf786d9d9055465"
+      }
+    },
+    "wireframe": {
+      "source": "github.com/ianwijma/instant-wireframe/skills/wireframe",
+      "type": "github-subdir",
+      "branch": "v0.1.0",
+      "installed_at": "2026-12-14T00:58:52.215621719+11:00",
+      "repo_url": "https://github.com/ianwijma/instant-wireframe.git",
+      "subdir": "skills/wireframe",
+      "version": "af15e9e",
+      "tree_hash": "ce620b5c3b4f742292c3f1f9b97c2347634d6c2f",
+      "commit": "af15e9ee19d5ab08c1248f7be2f31123a8d86fd2",
+      "file_hashes": {
+        "SKILL.md": "sha256:46f4da33519185aa7ea47fd6b5673203787127976486eab4fcfcb0a680678c55",
+        "assets/dashboard.png": "sha256:38d28e80b5ef5da878cfcd7f6dd218412ece34d3dbf3faf1dc3b9773cb38f938",
+        "assets/detail.png": "sha256:13d8c40c4a78ed2c48b56fadc4eaa033b40a2064c242570c5cdc8d1cbd387055",
+        "assets/empty-state.png": "sha256:9175b8fa3d1eb9de56c91814041a203572845c1fb3d47d29a243aeabe3ae8dcd",
+        "assets/gallery.png": "sha256:334e07ef34ac9c7475e567e56ab4483e43c4ca353c1ce3f77bf24fd715350591",
+        "assets/list.png": "sha256:070aab07ef7c9d5e7a827bf83fdb85b8df355eaabefe5d9e883777dcb74fffda",
+        "assets/login.png": "sha256:39b52e565590d98e86d1741c0d84de426942d7502694e8960ea97e0953ef64c2",
+        "assets/modal-blur.png": "sha256:d7d622e69dac64e341242b067e1ffbf64cfe1a075c508d5dc507bff5a6a8e698",
+        "assets/onboarding.png": "sha256:cb83f269f5bca67dcf641511c0712873100a5e23a36ae46553e08c8df9767d9a",
+        "assets/settings.png": "sha256:0c05a124977361aa3b84692ae224bf29728fb196cb7d9ad652020aa8702b43c3",
+        "assets/sheet.png": "sha256:54e9eeee758a78bb33ba656aa44bacbb232478fe10f189f56e613957d7cced3e",
+        "assets/style-demo.png": "sha256:e8e419657aa8a57601a7b9a48f576be0e8e08feb23cbbad25569e952caf1f745",
+        "assets/table.png": "sha256:6b08b74741fe976f6f288285181c6fc3c1dbb679c894e27856c28f02fd8b7b18",
+        "assets/tablet-split.png": "sha256:d8599f055a15bbf5aafaafc4ae25d25742dbef3aedbf6042545571c016b04596",
+        "examples/dashboard.wf": "sha256:5dac8db55bdc412bc4d4492d687fe6516ec0635c3a4347c6949ca90e92f7ca4d",
+        "examples/detail.wf": "sha256:2123a4fab877711c106c194a99b86e6642a263f3b6d4b9adf22c51111c1fdf73",
+        "examples/empty-state.wf": "sha256:914e0ce1e253d41e1875e84eadf788ade0a6d338559560c65d0352109f824d81",
+        "examples/gallery.wf": "sha256:cd25216873525908bc0e6795db306ffc2792edb8c701677ed1c6ffc7830ad025",
+        "examples/list.wf": "sha256:b2c3f396b16f85bfc19bb472698be501a1677aedee5042b10056999c22ce001b",
+        "examples/login.wf": "sha256:a52b69c6cdff089c6425999d4006d2edeffe50457b1fb9a2b063dc28ab8e6791",
+        "examples/modal-blur.wf": "sha256:6510369f86c034fa91d554d65447b2c3c671689e3c6a1b72d84b68e273f794d8",
+        "examples/onboarding.wf": "sha256:196c3eab59b83dd7cd84cb1773264ca866aa91fd2f4cfe29103f814e5e37ff8f",
+        "examples/settings.wf": "sha256:0ce42556a895565a1d9a4494a7e7f515b2f19e04dee60c00c39acf38264cc977",
+        "examples/sheet.wf": "sha256:3275d21f4fe787a218daf216ad7d2fb635dc567ce5fdf42c7c9a719efbcd6c40",
+        "examples/style-demo.wf": "sha256:057ce393c65ac7537bd9eb3a47cd79499dc3f0d88bdeddd0ec3b2214456db863",
+        "examples/table.wf": "sha256:c3276e8285cec8ae40e0a1f5e6445e626f64c967d400a6854841368c21dc7db3",
+        "examples/tablet-split.wf": "sha256:c03691756c7fe039a5cc7bc36e6d3535a20f22c2cc5fe09d17cfaec9dbd39a13",
+        "references/commands.md": "sha256:e520b02cea161778d64f7a0908ce00828135db9b4ccda677490c505b4b59d3f2",
+        "references/examples.md": "sha256:39a3a79c8e5343b1d22402c5c50ac812ef347c8ed381054748f6425ce06ec68e",
+        "references/styles.md": "sha256:f54356571c6827e9aab632045ab4b822726298a9ce52a7271809ce34294181e1"
       }
     }
   }
