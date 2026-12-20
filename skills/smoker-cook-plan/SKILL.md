@@ -15,12 +15,15 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 - Stage lengths: judge each one for this cut, weight, shape and grill temp from your own knowledge or web research. No formula; cooks differ. The review step checks them.
 - Stationary cook: also ask probes. 4 MEATER (recommended) / 2 Searwood / both (6).
 - Rotisserie: always MEATER. Wired probes tangle.
+- Rotisserie roast: keep the roll thin. Split a big rolled joint (e.g. a 7.5 kg leg) into 2 rolls; a thick roll dries the outside before the centre is done.
+- Drip trays under the spit block heat to the skin. Plan the crackle with trays small or moved out.
 - Pick defaults for everything else. No more questions.
 
 ## 2. Gear and history
 - Run `/home/ian/personal-assistant/scripts/find.sh`.
 - Read `inventory/` in the repo: Searwood XL 600, Weber rotisserie AU 3400292 (~9 kg max), MEATER Pro XL x4, 2 Searwood probes.
 - Reuse earlier `research/` files and `notes/*-plan-page.md`.
+- Read `notes/cook-log.md`: what went wrong on past cooks. Apply its lessons.
 
 ## 3. Research
 - Write `/home/ian/personal-assistant/research/YYYY-MM-DD-<cook>-searwood.md`.
