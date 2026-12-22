@@ -24,6 +24,10 @@
 - "Artifact" always means my Personal Artifacts server (`pa` CLI, `personal-artifacts` skill). Never use Claude artifacts (Artifact tool, claude-artifacts MCP).
 - Why: `pa` is a local CLI, so any agent can publish and update the same page. Claude artifacts are tied to one Claude account, so other agents can't update them.
 
+## Git commits
+- Commits are signed through 1Password. If signing fails because 1Password is locked, don't wait for me to unlock it: commit unsigned with `git commit --no-gpg-sign`.
+- Only skip signing for that commit. Never change the git signing config. Tell me which commits are unsigned.
+
 ## Worktrees
 - Before you finish work in a worktree, delete node_modules, target and other build output.
 
