@@ -5,7 +5,7 @@ description: Build a phone-friendly cook-plan page for Ian's Weber Searwood XL 6
 
 # Smoker cook plan page
 
-One published page: a timeline of change points.
+One published page: a timeline of change points, each triggered by a temperature. Times are estimates.
 Inputs on the page: grill-on time or eat time only. Neither the page nor `cook.js` does any maths. You decide every stage's length in minutes (e.g. smoke 60) and its target temp, and write them in as fixed numbers. Meat and weight are plain text in the header (`meat: "Pork leg · 7.5 kg"`).
 Files next to this SKILL.md: `engine/` (shell, css, js, hero.jpg; never cook content) and `example.cook.js` (every field).
 Repo: `/home/ian/personal-assistant` (call it the repo).
@@ -15,12 +15,15 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 - Stage lengths: judge each one for this cut, weight, shape and grill temp from your own knowledge or web research. No formula; cooks differ. The review step checks them.
 - Stationary cook: also ask probes. 4 MEATER (recommended) / 2 Searwood / both (6).
 - Rotisserie: always MEATER. Wired probes tangle.
+- Rotisserie roast: keep the roll thin. Split a big rolled joint (e.g. a 7.5 kg leg) into 2 rolls; a thick roll dries the outside before the centre is done.
+- Drip trays under the spit block heat to the skin. Plan the crackle with trays small or moved out.
 - Pick defaults for everything else. No more questions.
 
 ## 2. Gear and history
 - Run `/home/ian/personal-assistant/scripts/find.sh`.
 - Read `inventory/` in the repo: Searwood XL 600, Weber rotisserie AU 3400292 (~9 kg max), MEATER Pro XL x4, 2 Searwood probes.
 - Reuse earlier `research/` files and `notes/*-plan-page.md`.
+- Read `notes/cook-log.md`: what went wrong on past cooks. Apply its lessons.
 
 ## 3. Research
 - Write `/home/ian/personal-assistant/research/YYYY-MM-DD-<cook>-searwood.md`.
@@ -39,9 +42,11 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 - Timeline = change points and decisions only: grill on, meat on, setting changes, probe triggers, pull, rest, eat.
 - No obvious checks (pellets, motor, spin, probes work, re-check settings).
 - Less is more: one line per action, reason on the same line, no filler, under ~900 words.
-- Each step says who decides: clock or probe.
-  - Probe decides pull and crackle.
-  - Clock decides only the end of the smoke stage and the minimum rest.
+- Temperature first, time second. Time means nothing if the temperature is wrong.
+  - Every step names its trigger temp: core (probe), grill/ambient, or a clear surface sign (skin crackled all over).
+  - Clock times are estimates only: show them as "~HH:MM" and say "move on at X°C, not at the clock".
+  - Clock decides only the smoke stage end and the minimum rest; even those carry a temp guard (e.g. core under 45°C at check → turn up).
+  - Add a "running slow / running fast" line: what to change if a temp target arrives late or early.
 - SmokeBoost ~80°C max. Keep it short on big roasts: centre passes 60°C within ~4 h (danger zone 5–60°C).
 - Rolled, stuffed or minced: 70°C held 2 min, or 75°C.
 - Main grate for the whole cook.
@@ -55,7 +60,7 @@ Repo: `/home/ian/personal-assistant` (call it the repo).
 ## 6. Review
 Two independent read-only reviewers, in parallel.
 Each writes findings to a scratchpad file.
-Each covers: facts and food safety, °C/°F maths, contradictions, the text rules, readability. Top to bottom.
+Each covers: facts and food safety, °C/°F maths, contradictions, the text rules, readability. Top to bottom. Flag any step that moves on by clock without a temp trigger or guard.
 - GPT Sol: t3 `delegate_task` tool (call `orchestrator_capabilities` first). providerInstanceId `codex`, model `gpt-6.2-sol`, reasoningEffort `high`, role `review`.
 - Claude Opus: the `reviewer` agent, model opus.
 
