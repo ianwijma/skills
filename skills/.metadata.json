@@ -96,18 +96,18 @@
     "personal-artifacts": {
       "source": "github.com/ianwijma/personal-artifact/skills/personal-artifacts",
       "type": "github-subdir",
-      "installed_at": "2026-12-11T01:33:13.275769919+11:00",
+      "installed_at": "2026-12-20T00:32:11.222463409+11:00",
       "repo_url": "https://github.com/ianwijma/personal-artifact.git",
       "subdir": "skills/personal-artifacts",
-      "version": "728c4a2",
-      "tree_hash": "a6d005de42caa74294c44ee204ac35ef64b8b3fa",
-      "commit": "728c4a21512f8e77bc912edda366bcc3c80c1dd3",
+      "version": "30b7be5",
+      "tree_hash": "e357530c3dcfde3f4e9a263f627bfbf7e0645cf2",
+      "commit": "30b7be59f94c79a58781c82456d1adf1d0ee94d1",
       "file_hashes": {
-        "SKILL.md": "sha256:041ad831c7594e378452f4a5999d3a520c1e47687a9bfcf693fa888d220eb2e7",
-        "references/cli.md": "sha256:c19f7ca6bb8a2ded205c85c6ecb9754d6491ca9b31022bd34da95ebabfd4eba9",
+        "SKILL.md": "sha256:5ab821aa5cbe19513ccdf8825aa33e8757e18d3d9aa710e43f08356c3c5450f2",
+        "references/cli.md": "sha256:7fafc52e1999abcc4936b2f750089c17990584af26d90fca81316b6a939196d9",
         "references/feedback.md": "sha256:cfeb9ca85365b143b17c673d7e272e807a395bd91b9f6b72069d9c461b6f96ce",
-        "references/pages.md": "sha256:55ccda1e1921903b91a9785084809d5bee18d1cadbed751accc16fd3a7d55857",
-        "references/runtime.md": "sha256:b818583defd48b82e31f83bc15310ffa3052a67c9663317fd723c226bac1dadd"
+        "references/pages.md": "sha256:2d66773d7c5965f7c5a7bba6ecf210099fbaaa80850d3a988e740dda0c03a9b2",
+        "references/runtime.md": "sha256:4cdeffa8a8341f1b3ccbf67c4c0dda3636d1bb4f3e6e30c06cf3938a09ab97c9"
       }
     },
     "skillshare": {
@@ -224,5 +224,13 @@
         "references/styles.md": "sha256:f54356571c6827e9aab632045ab4b822726298a9ce52a7271809ce34294181e1"
       }
     }
-  }
+  },
+  "source_baselines": [
+    {
+      "repo_url": "https://github.com/ianwijma/personal-artifact.git",
+      "skills": [
+        "skills/personal-artifacts"
+      ]
+    }
+  ]
 }
