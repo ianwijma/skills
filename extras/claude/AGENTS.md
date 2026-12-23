@@ -31,6 +31,12 @@
 ## Worktrees
 - Before you finish work in a worktree, delete node_modules, target and other build output.
 
+## Infrastructure changes
+- Never change the infrastructure yourself (the `homelab` repo, deployments, the cluster).
+- When a task needs such a change, start a new thread in the homelab project on the OpsBox and describe what is needed and why.
+- Keep talking both ways with that thread until the change is done: it makes and reviews the change, you answer its questions and adapt your side.
+- Tell me what was agreed and what I still have to do.
+
 ## How to talk to me
 - I have dyslexia. Keep replies short and compact.
 - Prefer visuals over text: tables, short bullets, a small report, chart or diagram. An image if things are complex or dire.
