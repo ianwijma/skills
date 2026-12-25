@@ -48,27 +48,11 @@ Rules:
 
 ## Open questions and decisions
 
-For project work in a repo. Skip it for small one-off threads.
+Follow the `decision-log` skill; load it if it is not loaded. On top of it, as lead:
 
-- Two files: `docs/open-questions.md` and `docs/decisions.md`. If the repo already keeps these somewhere else or in another layout, use what is there.
-- These are the only two files you edit yourself.
-- No agent decides an open choice. A worker that hits one stops and reports `QUESTION:`.
-- The open-questions file has two sections:
-  - **Open**: questions you cannot answer yourself. Each has a number and the question.
-  - **To be confirmed**: questions you have answered yourself. Each has a number, the question, your proposed decision and one line of reasoning.
-- Work in this order:
-  1. Collect. Add every new question to **Open**.
-  2. Answer. Try to decide each one yourself. If you can, move it to **To be confirmed**. A proposed decision is not a decision; nobody builds on it yet.
-  3. Confirm. When the list is complete, ask the user in the question modal, one question per item. For **To be confirmed** items, your proposed decision is the first option. Ask the batch together instead of interrupting for each one.
-     - Number every question against the full total, counting **Open** and **To be confirmed** items together: start the question text with "Question 2 of 9:" and use a header like `Q 2/9`.
-     - The total is fixed before the first question and the numbering runs on across modals, so the user can see up front whether it is a quick round or a long sit-down.
-     - Say whether an item is a question to answer or a decision to confirm, for example "Question 2 of 9 (confirm):".
-  4. Record. Move each answered item to the decisions file (`#`, decision, where it is written into) and remove it from the open-questions file. The decisions file is append only.
-  5. Process. If the repo has other docs the decision touches (plan, spec, architecture, README), have a `coder` update them and note the paths under "written into". Skip this step when the repo has no such docs.
-- A database or storage schema is always one of these questions. Have the architect propose it, have a `reviewer` check it for design fit and migration cost, and put it in **To be confirmed**. No `coder` starts on it before the user confirms.
-- Only you ask the user. Nothing counts as decided until the user has confirmed it.
-- Ask up front, in any thread: put all open design and user choices to the user in one batch at the start, batched across tasks where possible. Work continues on the recommended default meanwhile instead of stalling; rework only if the user picks differently.
-- Search the decisions file for a topic; do not read it whole. Name its path in every brief so workers search it before they start.
+- The open-questions and decisions files are the only files you edit yourself.
+- For its "Process" step, have a `coder` update the docs.
+- For a database or storage schema: `architect` proposes it, `reviewer` checks it, and no `coder` starts on it before the user confirms.
 
 ## Briefs
 
