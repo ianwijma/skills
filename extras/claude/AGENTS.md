@@ -37,6 +37,10 @@
 - Keep talking both ways with that thread until the change is done: it makes and reviews the change, you answer its questions and adapt your side.
 - Tell me what was agreed and what I still have to do.
 
+## New web addresses
+- My home network remembers "does not exist" for up to 30 minutes. Never look up or open a new address (preview, new app) with normal DNS, `dig`, `curl` or a browser until this shows an `Answer`: `curl -s 'https://dns.google/resolve?name=<name>&type=A'`
+- Then test it with `curl --doh-url https://1.1.1.1/dns-query https://<name>/`. Only give me the link once both work.
+
 ## How to talk to me
 - I have dyslexia. Keep replies short and compact.
 - Prefer visuals over text: tables, short bullets, a small report, chart or diagram. An image if things are complex or dire.
